@@ -1,0 +1,83 @@
+2026-01-29 21:16:36,317 - INFO - ================================================================================
+2026-01-29 21:16:36,317 - INFO - SATELLITE ROUTING RANKER TRAINING
+2026-01-29 21:16:36,317 - INFO - ================================================================================
+2026-01-29 21:16:36,317 - INFO - 
+Training episodes: [0, 1, 2, 3, 4, 5, 6, 7]
+2026-01-29 21:16:36,317 - INFO - Validation episodes: [8, 9]
+2026-01-29 21:16:36,317 - INFO - 
+Loading training data...
+2026-01-29 21:16:36,342 - INFO - Loaded episode 0: 20,000 rows
+2026-01-29 21:16:36,342 - INFO -   Episode 0: 20,000 rows
+2026-01-29 21:16:36,346 - INFO - Loaded episode 1: 20,000 rows
+2026-01-29 21:16:36,346 - INFO -   Episode 1: 20,000 rows
+2026-01-29 21:16:36,350 - INFO - Loaded episode 2: 20,000 rows
+2026-01-29 21:16:36,350 - INFO -   Episode 2: 20,000 rows
+2026-01-29 21:16:36,353 - INFO - Loaded episode 3: 20,000 rows
+2026-01-29 21:16:36,354 - INFO -   Episode 3: 20,000 rows
+2026-01-29 21:16:36,357 - INFO - Loaded episode 4: 20,000 rows
+2026-01-29 21:16:36,357 - INFO -   Episode 4: 20,000 rows
+2026-01-29 21:16:36,361 - INFO - Loaded episode 5: 20,000 rows
+2026-01-29 21:16:36,361 - INFO -   Episode 5: 20,000 rows
+2026-01-29 21:16:36,364 - INFO - Loaded episode 6: 20,000 rows
+2026-01-29 21:16:36,364 - INFO -   Episode 6: 20,000 rows
+2026-01-29 21:16:36,368 - INFO - Loaded episode 7: 20,000 rows
+2026-01-29 21:16:36,368 - INFO -   Episode 7: 20,000 rows
+2026-01-29 21:16:36,372 - INFO - Total training samples: 160,000
+2026-01-29 21:16:36,372 - INFO - 
+Loading validation data...
+2026-01-29 21:16:36,376 - INFO - Loaded episode 8: 20,000 rows
+2026-01-29 21:16:36,376 - INFO -   Episode 8: 20,000 rows
+2026-01-29 21:16:36,379 - INFO - Loaded episode 9: 20,000 rows
+2026-01-29 21:16:36,379 - INFO -   Episode 9: 20,000 rows
+2026-01-29 21:16:36,380 - INFO - Total validation samples: 40,000
+2026-01-29 21:16:36,380 - INFO - 
+Initializing ranker...
+2026-01-29 21:16:36,380 - INFO - Initialized LearnedRanker on cpu
+2026-01-29 21:16:36,380 - INFO - 
+Training...
+2026-01-29 21:16:36,380 - INFO - --------------------------------------------------------------------------------
+2026-01-29 21:16:36,380 - INFO - Training on 160,000 samples
+2026-01-29 21:16:36,407 - INFO - Fitted scaler on 160,000 samples with 13 features
+2026-01-29 21:16:36,407 - INFO - Feature means: [9.14220542e+03 8.78444092e+00 6.15493978e-01 9.96681785e+00
+ 8.15058614e-01]
+2026-01-29 21:16:36,407 - INFO - Feature stds: [3.35041137e+03 1.72996630e+03 2.19199754e-01 4.44607609e+00
+ 8.19815957e-02]
+2026-01-29 21:16:37,190 - INFO - Using softmax cross-entropy loss (one positive per group)
+2026-01-29 21:16:40,754 - INFO - Epoch 1/50: train_loss=0.4180, val_loss=1.0723, val_acc=78.10%
+2026-01-29 21:16:44,237 - INFO - Epoch 2/50: train_loss=0.1298, val_loss=1.0419, val_acc=78.90%
+2026-01-29 21:16:47,784 - INFO - Epoch 3/50: train_loss=0.1592, val_loss=0.8166, val_acc=83.20%
+2026-01-29 21:16:51,314 - INFO - Epoch 4/50: train_loss=0.1737, val_loss=0.8197, val_acc=83.95%
+2026-01-29 21:16:54,813 - INFO - Epoch 5/50: train_loss=0.1264, val_loss=0.6910, val_acc=86.50%
+2026-01-29 21:16:58,303 - INFO - Epoch 6/50: train_loss=0.0816, val_loss=0.7389, val_acc=88.15%
+2026-01-29 21:17:01,729 - INFO - Epoch 7/50: train_loss=0.0703, val_loss=0.9063, val_acc=82.30%
+2026-01-29 21:17:05,320 - INFO - Epoch 8/50: train_loss=0.1114, val_loss=0.7152, val_acc=83.85%
+2026-01-29 21:17:08,892 - INFO - Epoch 9/50: train_loss=0.1299, val_loss=0.4801, val_acc=84.70%
+2026-01-29 21:17:12,264 - INFO - Epoch 10/50: train_loss=0.0782, val_loss=0.4909, val_acc=82.30%
+2026-01-29 21:17:15,757 - INFO - Epoch 11/50: train_loss=0.1210, val_loss=0.3696, val_acc=85.50%
+2026-01-29 21:17:19,361 - INFO - Epoch 12/50: train_loss=0.0912, val_loss=0.4662, val_acc=87.60%
+2026-01-29 21:17:22,959 - INFO - Epoch 13/50: train_loss=0.0797, val_loss=0.5111, val_acc=86.00%
+2026-01-29 21:17:26,469 - INFO - Epoch 14/50: train_loss=0.0668, val_loss=0.6314, val_acc=88.45%
+2026-01-29 21:17:30,017 - INFO - Epoch 15/50: train_loss=0.0786, val_loss=0.5474, val_acc=88.00%
+2026-01-29 21:17:33,428 - INFO - Epoch 16/50: train_loss=0.0714, val_loss=0.4591, val_acc=81.85%
+2026-01-29 21:17:33,428 - INFO - Early stopping at epoch 16
+2026-01-29 21:17:33,511 - INFO - Training complete
+2026-01-29 21:17:33,512 - INFO - --------------------------------------------------------------------------------
+2026-01-29 21:17:33,512 - INFO - 
+Training complete!
+2026-01-29 21:17:33,512 - INFO -   Epochs trained: 16
+2026-01-29 21:17:33,512 - INFO -   Final train loss: 0.0714
+2026-01-29 21:17:33,512 - INFO -   Final val metrics:
+2026-01-29 21:17:33,512 - INFO -     accuracy: 0.8185
+2026-01-29 21:17:33,512 - INFO -     progress_rate: 0.0000
+2026-01-29 21:17:33,512 - INFO -     loss: 0.4591
+2026-01-29 21:17:33,512 - INFO - 
+Saving model to: C:\Users\LT_Main\Documents\Satlyt\sat-routing-streamlit\artifacts\model.pt
+2026-01-29 21:17:33,526 - INFO - Scaler saved to C:\Users\LT_Main\Documents\Satlyt\sat-routing-streamlit\artifacts\scaler.pkl
+2026-01-29 21:17:33,526 - INFO - Model saved to C:\Users\LT_Main\Documents\Satlyt\sat-routing-streamlit\artifacts\model.pt
+2026-01-29 21:17:33,526 - INFO - Saving scaler to: C:\Users\LT_Main\Documents\Satlyt\sat-routing-streamlit\artifacts\scaler.pkl
+2026-01-29 21:17:33,527 - INFO - Training report saved to C:\Users\LT_Main\Documents\Satlyt\sat-routing-streamlit\artifacts\train_report.json
+2026-01-29 21:17:33,527 - INFO - Training report saved
+2026-01-29 21:17:33,527 - INFO - 
+================================================================================
+2026-01-29 21:17:33,527 - INFO - TRAINING COMPLETE
+2026-01-29 21:17:33,527 - INFO - ================================================================================

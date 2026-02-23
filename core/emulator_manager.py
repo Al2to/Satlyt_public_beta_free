@@ -1,0 +1,276 @@
+"""
+Process and API helpers for the satellite_HIL emulator stack.
+"""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
+
+import requests
+
+from core.config import (
+    CEN_API_TIMEOUT_S,
+    DEFAULT_CEN_BASE_URL,
+    DEFAULT_CEN_PORT,
+    DEFAULT_NODE_IDS,
+    DEFAULT_NODE_ROUTING_MODE,
+    EMULATOR_DIR,
+    EMULATOR_MODEL_PATH,
+    EMULATOR_SCENARIO_PATH,
+)
+
+
+@dataclass
+class ManagedProcess:
+    name: str
+    command: list[str]
+    cwd: Path
+    log_path: Path
+    process: subprocess.Popen
+    log_handle: Any
+
+
+class EmulatorProcessManager:
+    """Owns local emulator subprocesses across Streamlit reruns."""
+
+    def __init__(self) -> None:
+        self._processes: Dict[str, ManagedProcess] = {}
+
+    def _is_running(self, key: str) -> bool:
+        managed = self._processes.get(key)
+        return bool(managed and managed.process.poll() is None)
+
+    def _cleanup_dead(self) -> None:
+        dead = []
+        for key, managed in self._processes.items():
+            if managed.process.poll() is not None:
+                try:
+                    managed.log_handle.close()
+                except Exception:
+                    pass
+                dead.append(key)
+        for key in dead:
+            self._processes.pop(key, None)
+
+    def _start(
+        self,
+        key: str,
+        name: str,
+        command: list[str],
+        cwd: Path,
+        log_path: Path,
+    ) -> Tuple[bool, str]:
+        self._cleanup_dead()
+        if self._is_running(key):
+            existing = self._processes[key]
+            return False, f"{name} already running (pid {existing.process.pid})"
+        cwd.mkdir(parents=True, exist_ok=True)
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        handle = open(log_path, "a", encoding="utf-8")
+        proc = subprocess.Popen(
+            command,
+            cwd=str(cwd),
+            stdout=handle,
+            stderr=handle,
+            text=True,
+        )
+        self._processes[key] = ManagedProcess(
+            name=name,
+            command=command,
+            cwd=cwd,
+            log_path=log_path,
+            process=proc,
+            log_handle=handle,
+        )
+        return True, f"Started {name} (pid {proc.pid})"
+
+    def stop(self, key: str) -> Tuple[bool, str]:
+        self._cleanup_dead()
+        managed = self._processes.get(key)
+        if not managed:
+            return False, f"{key} is not running"
+        try:
+            managed.process.terminate()
+            managed.process.wait(timeout=5)
+        except Exception:
+            managed.process.kill()
+        finally:
+            try:
+                managed.log_handle.close()
+            except Exception:
+                pass
+            self._processes.pop(key, None)
+        return True, f"Stopped {managed.name}"
+
+    def stop_prefix(self, prefix: str) -> list[str]:
+        self._cleanup_dead()
+        keys = [k for k in self._processes.keys() if k.startswith(prefix)]
+        messages: list[str] = []
+        for key in keys:
+            _, msg = self.stop(key)
+            messages.append(msg)
+        if not messages:
+            messages.append(f"No processes found for prefix '{prefix}'")
+        return messages
+
+    def start_cen(
+        self,
+        port: int = DEFAULT_CEN_PORT,
+        scenario_path: str = EMULATOR_SCENARIO_PATH,
+    ) -> Tuple[bool, str]:
+        script = EMULATOR_DIR / "cen_server.py"
+        if not script.exists():
+            return False, f"CEN server script not found: {script}"
+        cmd = [
+            sys.executable,
+            str(script.name),
+            "--oef",
+            scenario_path,
+            "--port",
+            str(port),
+        ]
+        log_path = EMULATOR_DIR / "logs" / "cen_server.log"
+        return self._start("cen", "CEN Server", cmd, EMULATOR_DIR, log_path)
+
+    def start_node(
+        self,
+        node_id: str,
+        leader: bool,
+        routing_mode: str = DEFAULT_NODE_ROUTING_MODE,
+        model_path: str = EMULATOR_MODEL_PATH,
+    ) -> Tuple[bool, str]:
+        script = EMULATOR_DIR / "node_agent.py"
+        if not script.exists():
+            return False, f"Node agent script not found: {script}"
+        cmd = [
+            sys.executable,
+            str(script.name),
+            "--id",
+            node_id,
+            "--routing-mode",
+            routing_mode,
+            "--model-path",
+            model_path,
+        ]
+        if leader:
+            cmd.append("--leader")
+        log_path = EMULATOR_DIR / "logs" / f"{node_id}.log"
+        return self._start(f"node:{node_id}", f"Node {node_id}", cmd, EMULATOR_DIR, log_path)
+
+    def start_sweep(self) -> Tuple[bool, str]:
+        script = EMULATOR_DIR / "run_and_collect.py"
+        if not script.exists():
+            return False, f"Sweep script not found: {script}"
+        cmd = [sys.executable, str(script.name)]
+        log_path = EMULATOR_DIR / "logs" / "run_and_collect.log"
+        return self._start("job:sweep", "run_and_collect.py", cmd, EMULATOR_DIR, log_path)
+
+    def start_offline_dataset_generation(self) -> Tuple[bool, str]:
+        script = EMULATOR_DIR / "generate_dataset_offline.py"
+        if not script.exists():
+            return False, f"Dataset generator script not found: {script}"
+        cmd = [sys.executable, str(script.name)]
+        log_path = EMULATOR_DIR / "logs" / "generate_dataset_offline.log"
+        return self._start("job:offline_dataset", "generate_dataset_offline.py", cmd, EMULATOR_DIR, log_path)
+
+    def process_rows(self) -> list[dict[str, Any]]:
+        self._cleanup_dead()
+        rows: list[dict[str, Any]] = []
+        for key, managed in sorted(self._processes.items()):
+            rows.append(
+                {
+                    "key": key,
+                    "name": managed.name,
+                    "pid": managed.process.pid,
+                    "running": managed.process.poll() is None,
+                    "command": " ".join(managed.command),
+                    "log_path": str(managed.log_path),
+                }
+            )
+        return rows
+
+
+class CenClient:
+    def __init__(self, base_url: str = DEFAULT_CEN_BASE_URL, timeout_s: int = CEN_API_TIMEOUT_S):
+        self.base_url = base_url.rstrip("/")
+        self.timeout_s = timeout_s
+
+    def _request(
+        self, method: str, path: str, payload: Optional[dict[str, Any]] = None
+    ) -> Tuple[bool, dict[str, Any]]:
+        url = f"{self.base_url}{path}"
+        try:
+            response = requests.request(method, url, json=payload, timeout=self.timeout_s)
+            data = response.json()
+            if response.status_code >= 400:
+                return False, {"status_code": response.status_code, "error": data}
+            return True, data
+        except Exception as exc:
+            return False, {"error": str(exc), "url": url}
+
+    def health(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("GET", "/status")
+
+    def nodes(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("GET", "/nodes")
+
+    def telemetry(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("GET", "/telemetry")
+
+    def mission_status(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("GET", "/mission/status")
+
+    def mission_stats(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("GET", "/mission/stats")
+
+    def mission_start(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("POST", "/mission/start")
+
+    def mission_stop(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("POST", "/mission/stop")
+
+    def mission_reset(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("POST", "/mission/reset")
+
+    def mission_config(
+        self, tick_interval_s: float, seed: Optional[int], routing_mode: str
+    ) -> Tuple[bool, dict[str, Any]]:
+        payload: dict[str, Any] = {
+            "tick_interval_s": tick_interval_s,
+            "routing_mode": routing_mode,
+        }
+        payload["seed"] = seed
+        return self._request("POST", "/mission/config", payload)
+
+    def mission_load_scenario(self, path: str) -> Tuple[bool, dict[str, Any]]:
+        return self._request("POST", "/mission/load_scenario", {"path": path})
+
+    def mission_generate_scenario(self, payload: dict[str, Any]) -> Tuple[bool, dict[str, Any]]:
+        return self._request("POST", "/mission/generate_scenario", payload)
+
+
+_PROCESS_MANAGER: Optional[EmulatorProcessManager] = None
+
+
+def get_process_manager() -> EmulatorProcessManager:
+    global _PROCESS_MANAGER
+    if _PROCESS_MANAGER is None:
+        _PROCESS_MANAGER = EmulatorProcessManager()
+    return _PROCESS_MANAGER
+
+
+def discover_scenarios() -> list[str]:
+    if not EMULATOR_DIR.exists():
+        return []
+    paths = sorted(p.name for p in EMULATOR_DIR.glob("contacts*.json"))
+    if not paths:
+        paths = [EMULATOR_SCENARIO_PATH]
+    return paths
+
+
+def default_node_ids() -> list[str]:
+    return list(DEFAULT_NODE_IDS)
