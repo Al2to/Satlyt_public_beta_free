@@ -4,12 +4,13 @@ import core.emulator_manager as em
 
 
 class DummyPopen:
-    def __init__(self, command, cwd=None, stdout=None, stderr=None, text=None):
+    def __init__(self, command, cwd=None, stdout=None, stderr=None, text=None, env=None):
         self.command = command
         self.cwd = cwd
         self.stdout = stdout
         self.stderr = stderr
         self.text = text
+        self.env = env
         self.pid = 4321
         self._running = True
 

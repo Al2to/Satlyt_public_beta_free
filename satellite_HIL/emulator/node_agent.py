@@ -55,6 +55,7 @@ class NodeAgent:
         model_path="model/model.pt",
         hal_mode="line_follow",
         resource_mode="hybrid",
+        endpoint_kind="software",
     ):
         self.node_id = node_id
         self.start_as_leader = start_as_leader
@@ -67,6 +68,8 @@ class NodeAgent:
         self.hal_mode = hal_mode
         self.hw = self._build_hw_adapter(use_hal, hal_mode)
         self.resource_mode = resource_mode if resource_mode in ("simulated", "real", "hybrid") else "hybrid"
+        self.endpoint_kind = endpoint_kind if endpoint_kind in ("software", "hardware") else "software"
+        self.endpoint_active = True
         self.pi_temp_c = None
         self.real_metrics_available = psutil is not None
         if self.resource_mode in ("real", "hybrid") and not self.real_metrics_available:
@@ -134,6 +137,13 @@ class NodeAgent:
         self.packets_processed_last_tick = 0
         self.uptime_start = time.time()
         self.uptime_s = 0.0
+        self.delivered_count = 0
+        self.drop_count = 0
+        self.delivery_latency_sum_s = 0.0
+        self.delivery_latency_count = 0
+        self.delivery_hops_sum = 0.0
+        self.delivery_hops_count = 0
+        self.drop_reasons = {}
 
     def _build_hw_adapter(self, use_hal, hal_mode):
         if not use_hal:
@@ -173,9 +183,43 @@ class NodeAgent:
         except Exception as e:
             print(f"[{self.node_id}] Failed to apply seed {seed}: {e}")
 
+    def _record_drop(self, reason):
+        reason_key = str(reason or "unknown")
+        self.drop_count += 1
+        self.drop_reasons[reason_key] = self.drop_reasons.get(reason_key, 0) + 1
+
+    def _record_delivery(self, packet, latency_s=None):
+        self.delivered_count += 1
+        if latency_s is not None:
+            try:
+                self.delivery_latency_sum_s += float(latency_s)
+                self.delivery_latency_count += 1
+            except Exception:
+                pass
+
+        hops = packet.get("hops")
+        if hops is None:
+            path = packet.get("path")
+            if isinstance(path, list) and len(path) >= 2:
+                hops = len(path) - 1
+        if hops is not None:
+            try:
+                self.delivery_hops_sum += float(hops)
+                self.delivery_hops_count += 1
+            except Exception:
+                pass
+
 
     async def register(self, session):
-        async with session.post(f"{CEN_BASE}/register", json={"node_id": self.node_id}) as resp:
+        payload = {
+            "node_id": self.node_id,
+            "meta": {
+                "endpoint_kind": self.endpoint_kind,
+                "hal_enabled": bool(self.hw and getattr(self.hw, "enabled", False)),
+                "resource_mode": self.resource_mode,
+            },
+        }
+        async with session.post(f"{CEN_BASE}/register", json=payload) as resp:
             print(f"[{self.node_id}] Registered:", await resp.json())
 
     async def heartbeat(self, session):
@@ -189,6 +233,9 @@ class NodeAgent:
         timestamp = tick.get('timestamp', '?')
         print(f"[{self.node_id}] tick t={timestamp}, contacts={len(self.contacts)}, vehicles={len(self.vehicles)}")
         """Process truth tick from CEN and send packets to contact partners."""
+        if not self.endpoint_active:
+            # Standby endpoint for this satellite ID (e.g., software while Pi is active).
+            return
         if self.hw:
             self.hw.on_tick(tick)
         self.vehicles = {v['id']: v for v in tick.get('vehicles', [])}
@@ -230,6 +277,17 @@ class NodeAgent:
             "hal_mode": self.hal_mode if self.use_hal else "none",
             "resource_mode": self.resource_mode,
             "pi_temp_c": self.pi_temp_c,
+            "delivered_count": self.delivered_count,
+            "drop_count": self.drop_count,
+            "avg_delivery_latency_s": (
+                self.delivery_latency_sum_s / self.delivery_latency_count
+                if self.delivery_latency_count > 0 else None
+            ),
+            "avg_delivery_hops": (
+                self.delivery_hops_sum / self.delivery_hops_count
+                if self.delivery_hops_count > 0 else None
+            ),
+            "drop_reasons": self.drop_reasons,
         }
 
         await self.ws.send_str(json.dumps(telemetry))
@@ -245,6 +303,7 @@ class NodeAgent:
                     # queue overflow drop
                     if len(self.buffer.queue) >= self.queue_limit:
                         self.logger.log_drop(pkt, self.node_id, "queue_overflow")
+                        self._record_drop("queue_overflow")
                     else:
                         self.buffer.store(pkt)
         
@@ -268,6 +327,7 @@ class NodeAgent:
                 pkt["ttl"] -= 1
                 if pkt["ttl"] <= 0:
                     self.logger.log_drop(pkt, self.node_id, "ttl_expired")
+                    self._record_drop("ttl_expired")
                     self.buffer.remove(pkt["id"])
                     self.packets_processed_last_tick += 1
                     continue
@@ -283,6 +343,7 @@ class NodeAgent:
                 if next_hop is None:
                     # no route from leader's table
                     self.logger.log_drop(pkt, self.node_id, "no_route")
+                    self._record_drop("no_route")
                     self.buffer.remove(pkt["id"])
                     self.packets_processed_last_tick += 1
                     continue
@@ -414,6 +475,7 @@ class NodeAgent:
             )
             if not has_link:
                 self.logger.log_drop(pkt, self.node_id, "link_down")
+                self._record_drop("link_down")
                 self.buffer.remove(pkt["id"])
                 self.packets_processed_last_tick += 1
                 continue
@@ -623,6 +685,7 @@ class NodeAgent:
             rtt = now - created_at
             delivered_at = time.time()
             self.logger.log_delivery(packet, delivered_at, used_ml=bool(packet.get("used_ml", False)))
+            self._record_delivery(packet, latency_s=rtt)
             print(f"[{self.node_id}] DELIVERED pkt {pkt_id} from {src}, RTT={rtt:.3f}s")
 
         else:
@@ -668,7 +731,10 @@ class NodeAgent:
                 asyncio.create_task(self.heartbeat(session))
                 async with session.ws_connect(CEN_WS) as ws:
                     self.ws = ws
-                    await ws.send_str(json.dumps({"node_id": self.node_id}))
+                    await ws.send_str(json.dumps({
+                        "node_id": self.node_id,
+                        "endpoint_kind": self.endpoint_kind,
+                    }))
                     # If this node should start as leader, tell CEN
                     if self.start_as_leader:
                         msg = {"type": "leader_announcement", "leader_id": self.node_id}
@@ -687,6 +753,15 @@ class NodeAgent:
                             elif data.get("type") == "role_update":
                                 self.is_leader = (data["leader_id"] == self.node_id)
                                 print(f"[{self.node_id}] Leader status now: {self.is_leader}")
+                            elif data.get("type") == "endpoint_active":
+                                self.endpoint_active = bool(data.get("active", True))
+                                if not self.endpoint_active:
+                                    self.is_leader = False
+                                print(
+                                    f"[{self.node_id}] Endpoint state: "
+                                    f"{'ACTIVE' if self.endpoint_active else 'STANDBY'} "
+                                    f"(active kind={data.get('active_kind')})"
+                                )
 
                             elif data.get("type") == "routing_table_update":
                                 self.routing_table = data.get("table", {})
@@ -737,7 +812,17 @@ if __name__ == "__main__":
         default="model/model.pt",
         help="Path to PyTorch .pt model used by ml_shadow/ml_live modes.",
     )
+    parser.add_argument(
+        "--endpoint-kind",
+        choices=["software", "hardware"],
+        default="software",
+        help="Endpoint class for ownership priority at CEN (hardware overrides software on same node ID).",
+    )
     args = parser.parse_args()
+
+    endpoint_kind = args.endpoint_kind
+    if args.use_hal and endpoint_kind == "software":
+        endpoint_kind = "hardware"
 
     agent = NodeAgent(
         args.id,
@@ -747,5 +832,6 @@ if __name__ == "__main__":
         model_path=args.model_path,
         hal_mode=args.hal_mode,
         resource_mode=args.resource_mode,
+        endpoint_kind=endpoint_kind,
     )
     asyncio.run(agent.run())

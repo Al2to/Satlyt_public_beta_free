@@ -16,6 +16,7 @@ class StateManager:
         self.stats_epoch = 0.0
         self.lock = asyncio.Lock()
         self.node_ws = {}
+        self.node_ws_sessions = {}
         self.last_tick = None
         self.latest_telemetry = {}
         self.current_leader = None

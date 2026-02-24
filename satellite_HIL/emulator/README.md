@@ -91,7 +91,7 @@ You can generate new OEF/contact files with different counts, altitudes, inclina
 - When adding more satellites, start matching node agents and adjust `NUM_SATS`/leader in `run_and_collect.py`.
 ## Configuration Notes
 - CEN server (`cen_server.py`)
-  - CLI: `--oef <path>` (default `contacts_5sat_intermittent_1500km.json`), `--port <int>` (default 8000). Host is fixed to `127.0.0.1` in code; adjust in `start_server()` if needed.
+  - CLI: `--oef <path>` (default `contacts_5sat_intermittent_1500km.json`), `--host <ip>` (default `0.0.0.0`), `--port <int>` (default 8000).
   - Endpoints:
     - `POST /register` `{node_id, meta?}` - track a node.
     - `POST /heartbeat` `{node_id}` - liveness.
@@ -116,7 +116,7 @@ You can generate new OEF/contact files with different counts, altitudes, inclina
     - `--routing-mode heuristic|ml_shadow|ml_live`
     - `--model-path <path-to-pt>`
     - `--use-hal` enables mock hardware hook
-  - CEN addresses are hard-coded (`CEN_BASE`, `CEN_WS`); change if hosting elsewhere.
+  - CEN addresses are configurable via env vars (`CEN_BASE`, `CEN_WS`) and default to local host values for single-machine runs.
   - Routing: follower nodes use leader-pushed tables when available; otherwise local routing via `routing.py`.
   - Telemetry: CPU/RAM/health/queue_len sent each tick; leader uses it to weight routes.
   - Packet model: packets carry `path`, `ttl`, `created_at`; drops logged with reasons.

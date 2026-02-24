@@ -9,6 +9,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
+from urllib.parse import urlparse, urlunparse
 
 import requests
 
@@ -63,6 +64,7 @@ class EmulatorProcessManager:
         command: list[str],
         cwd: Path,
         log_path: Path,
+        env: Optional[dict[str, str]] = None,
     ) -> Tuple[bool, str]:
         self._cleanup_dead()
         if self._is_running(key):
@@ -71,12 +73,16 @@ class EmulatorProcessManager:
         cwd.mkdir(parents=True, exist_ok=True)
         log_path.parent.mkdir(parents=True, exist_ok=True)
         handle = open(log_path, "a", encoding="utf-8")
+        proc_env = os.environ.copy()
+        if env:
+            proc_env.update(env)
         proc = subprocess.Popen(
             command,
             cwd=str(cwd),
             stdout=handle,
             stderr=handle,
             text=True,
+            env=proc_env,
         )
         self._processes[key] = ManagedProcess(
             name=name,
@@ -121,6 +127,7 @@ class EmulatorProcessManager:
         self,
         port: int = DEFAULT_CEN_PORT,
         scenario_path: str = EMULATOR_SCENARIO_PATH,
+        host: str = "0.0.0.0",
     ) -> Tuple[bool, str]:
         script = EMULATOR_DIR / "cen_server.py"
         if not script.exists():
@@ -130,6 +137,8 @@ class EmulatorProcessManager:
             str(script.name),
             "--oef",
             scenario_path,
+            "--host",
+            host,
             "--port",
             str(port),
         ]
@@ -142,6 +151,7 @@ class EmulatorProcessManager:
         leader: bool,
         routing_mode: str = DEFAULT_NODE_ROUTING_MODE,
         model_path: str = EMULATOR_MODEL_PATH,
+        cen_base: str = DEFAULT_CEN_BASE_URL,
     ) -> Tuple[bool, str]:
         script = EMULATOR_DIR / "node_agent.py"
         if not script.exists():
@@ -159,7 +169,11 @@ class EmulatorProcessManager:
         if leader:
             cmd.append("--leader")
         log_path = EMULATOR_DIR / "logs" / f"{node_id}.log"
-        return self._start(f"node:{node_id}", f"Node {node_id}", cmd, EMULATOR_DIR, log_path)
+        node_env = {
+            "CEN_BASE": cen_base,
+            "CEN_WS": self._to_ws_truth_url(cen_base),
+        }
+        return self._start(f"node:{node_id}", f"Node {node_id}", cmd, EMULATOR_DIR, log_path, env=node_env)
 
     def start_sweep(self) -> Tuple[bool, str]:
         script = EMULATOR_DIR / "run_and_collect.py"
@@ -192,6 +206,13 @@ class EmulatorProcessManager:
                 }
             )
         return rows
+
+    @staticmethod
+    def _to_ws_truth_url(cen_base: str) -> str:
+        parsed = urlparse(cen_base.rstrip("/"))
+        scheme = "wss" if parsed.scheme == "https" else "ws"
+        ws_path = "/ws_truth"
+        return urlunparse((scheme, parsed.netloc, ws_path, "", "", ""))
 
 
 class CenClient:

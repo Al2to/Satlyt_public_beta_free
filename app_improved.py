@@ -5,6 +5,7 @@ Run with:
     streamlit run app_improved.py
 """
 import streamlit as st
+import streamlit.components.v1 as components
 import pandas as pd
 import numpy as np
 from pathlib import Path
@@ -15,7 +16,7 @@ from datetime import datetime
 from core.config import (
     DEFAULT_DATA_PATH, CACHE_DIR, MODEL_PATH, SCALER_PATH, PROFILE_PATH,
     DEFAULT_HOP_CAP, DEFAULT_ALPHA, DEFAULT_BETA, DEFAULT_GAMMA, DEFAULT_KAPPA,
-    DEFAULT_NONPROGRESS_PENALTY
+    DEFAULT_NONPROGRESS_PENALTY, DEFAULT_CEN_BASE_URL
 )
 from core.data_loader import (
     build_parquet_cache, load_partition, get_episodes, get_ticks, get_sats, load_raw_gz,
@@ -827,7 +828,47 @@ with orbit_inner_tab:
         st.info("Generate routes first in the Route Explorer tab to visualize them.")
 
 with mission_inner_tab:
-    render_mission_operations_tab()
+    st.subheader("Mission Operations")
+    st.caption("Unified surface: stable embedded mission page by default.")
+    mission_mode = st.radio(
+        "Mission UI Mode",
+        options=["integrated_lite", "embedded", "integrated_experimental"],
+        format_func=lambda x: (
+            "Integrated Controls (Lite, Recommended)"
+            if x == "integrated_lite"
+            else ("Embedded (Stable)" if x == "embedded" else "Integrated Controls (Experimental)")
+        ),
+        horizontal=True,
+        key="mission_ui_mode",
+    )
+
+    if mission_mode == "embedded":
+        mission_base_url = st.text_input(
+            "Mission UI Base URL",
+            value=DEFAULT_CEN_BASE_URL,
+            help="Use 127.0.0.1 for local control, or LAN IP when needed.",
+            key="mission_base_url_embedded",
+        )
+        mission_url = f"{mission_base_url.rstrip('/')}/mission/ui"
+        st.markdown(f"Embedded source: {mission_url}")
+        st.code(
+            "python satellite_HIL/emulator/cen_server.py --oef contacts_5sat_intermittent_1500km.json --host 0.0.0.0 --port 8000"
+        )
+        components.iframe(mission_url, height=980, scrolling=True)
+    elif mission_mode == "integrated_lite":
+        try:
+            render_mission_operations_tab(show_snapshots=False)
+        except Exception as exc:
+            st.error(f"Mission Operations crashed: {exc}")
+            import traceback
+            st.code(traceback.format_exc())
+    else:
+        try:
+            render_mission_operations_tab(show_snapshots=True)
+        except Exception as exc:
+            st.error(f"Mission Operations crashed: {exc}")
+            import traceback
+            st.code(traceback.format_exc())
 
 
 # Footer

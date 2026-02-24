@@ -4,6 +4,8 @@ import logging
 import random
 import os
 import math
+import subprocess
+import sys
 from pathlib import Path
 import csv
 import glob
@@ -28,6 +30,88 @@ slm_job_service = SlmJobService(
 )
 
 routes = web.RouteTableDef()
+managed_soft_nodes = []
+managed_scale_soft_nodes = {}
+managed_soft_port = 8000
+managed_soft_leader = "sat-01"
+managed_soft_routing_mode = "heuristic"
+
+
+def _pick_active_session(node_id):
+    sessions = state.node_ws_sessions.get(node_id, [])
+    if not sessions:
+        return None
+    # Hardware endpoints have priority. Within same kind, latest connection wins.
+    hardware = [s for s in sessions if s.get("kind") == "hardware"]
+    candidates = hardware if hardware else sessions
+    return max(candidates, key=lambda s: s.get("connected_at", 0.0))
+
+
+async def _recompute_node_owner(node_id):
+    active = _pick_active_session(node_id)
+    sessions = state.node_ws_sessions.get(node_id, [])
+    if not active:
+        state.node_ws.pop(node_id, None)
+    else:
+        state.node_ws[node_id] = active["ws"]
+
+    # Tell all duplicate sessions whether they are active or standby.
+    active_kind = active.get("kind") if active else None
+    for rec in list(sessions):
+        ws = rec.get("ws")
+        if ws is None:
+            continue
+        payload = {
+            "type": "endpoint_active",
+            "node_id": node_id,
+            "active": bool(active and ws is active["ws"]),
+            "active_kind": active_kind,
+            "session_kind": rec.get("kind", "software"),
+        }
+        try:
+            await ws.send_str(json.dumps(payload))
+        except Exception:
+            pass
+
+
+async def _broadcast_role_update():
+    msg = json.dumps({"type": "role_update", "leader_id": state.current_leader})
+    for ws in list(state.subscribers):
+        try:
+            await ws.send_str(msg)
+        except Exception:
+            pass
+
+
+async def _ensure_valid_leader():
+    if state.current_leader and state.current_leader in state.node_ws:
+        return
+    if not state.node_ws:
+        state.current_leader = None
+        return
+    state.current_leader = sorted(state.node_ws.keys())[0]
+    await _broadcast_role_update()
+    print(f"[CEN] Auto-elected leader: {state.current_leader}")
+
+
+def _handoff_snapshot():
+    out = {}
+    for node_id, sessions in state.node_ws_sessions.items():
+        active = _pick_active_session(node_id)
+        active_ws = active.get("ws") if active else None
+        session_rows = []
+        for rec in sessions:
+            session_rows.append({
+                "kind": rec.get("kind", "software"),
+                "connected_at": rec.get("connected_at"),
+                "active": bool(active_ws is rec.get("ws")),
+            })
+        out[node_id] = {
+            "active_kind": active.get("kind") if active else None,
+            "session_count": len(session_rows),
+            "sessions": session_rows,
+        }
+    return out
 
 @routes.post('/register')
 async def register(request):
@@ -43,9 +127,7 @@ async def set_leader(request):
     leader = body.get("leader")
     state.current_leader = leader
     # broadcast to all connected WS clients
-    msg = json.dumps({"type": "role_update", "leader_id": leader})
-    for ws in list(state.subscribers):
-        await ws.send_str(msg)
+    await _broadcast_role_update()
     return web.json_response({"status": "ok"})
 
 @routes.post('/heartbeat')
@@ -68,6 +150,7 @@ async def load_oef(request):
 # --- Mission Control API (safe defaults, opt-in usage) ---
 @routes.get('/mission/status')
 async def mission_status(request):
+    handoff = _handoff_snapshot()
     return web.json_response({
         "running": state.running,
         "tick_interval_s": state.tick_interval_s,
@@ -77,6 +160,8 @@ async def mission_status(request):
         "oef_len": len(state.oef),
         "last_tick_time": getattr(state, "last_tick", {}).get("timestamp", None),
         "current_leader": state.current_leader,
+        "handoff": handoff,
+        "active_node_owners": {k: v.get("active_kind") for k, v in handoff.items()},
     })
 
 @routes.get('/mission/orbits')
@@ -200,6 +285,17 @@ async def mission_generate_scenario(request):
         state.load_oef(out_path)
         state.tick_index = 0
         state.stats_epoch = time.time()
+        sat_count = int(data.get("sat_count", 5))
+        target_soft_ids = [f"sat-{i:02d}" for i in range(6, sat_count + 1)]
+        _reconcile_scale_soft_nodes(
+            target_soft_ids,
+            managed_soft_port,
+            leader_id=managed_soft_leader,
+            routing_mode=managed_soft_routing_mode,
+        )
+    else:
+        sat_count = int(data.get("sat_count", 5))
+        target_soft_ids = [f"sat-{i:02d}" for i in range(6, sat_count + 1)]
 
     return web.json_response({
         "status": "ok",
@@ -208,6 +304,7 @@ async def mission_generate_scenario(request):
         "loaded_ticks": len(state.oef) if auto_load else None,
         "sat_ids": gen["sat_ids"],
         "ticks": gen["ticks"],
+        "auto_soft_nodes": target_soft_ids,
     })
 
 @routes.get('/nodes')
@@ -225,11 +322,13 @@ async def root(request):
 
 @routes.get('/status')
 async def status(request):
+    handoff = _handoff_snapshot()
     return web.json_response({
         "current_leader": state.current_leader,
         "num_nodes": len(state.node_ws),
         "last_tick_time": getattr(state, "last_tick", {}).get("timestamp", None),
         "known_nodes": list(state.node_ws.keys()),
+        "handoff": handoff,
     })
 
 @routes.get('/mission/ui')
@@ -398,7 +497,66 @@ async def mission_stats(request):
                         "hops_count": 0,
                     })
                     cur["drops"] += 1
+    # Fallback: if CEN cannot access local CSVs for a node (for example hardware Pi node),
+    # use live telemetry counters reported by the active endpoint.
+    for node_id in sorted(active_node_ids):
+        rec = per_node.get(node_id, {})
+        has_csv_counts = bool((rec.get("deliveries", 0) > 0) or (rec.get("drops", 0) > 0))
+        if has_csv_counts:
+            continue
+        tel = state.latest_telemetry.get(node_id, {})
+        if not isinstance(tel, dict):
+            continue
+        try:
+            deliveries = int(tel.get("delivered_count", 0) or 0)
+        except Exception:
+            deliveries = 0
+        try:
+            drops = int(tel.get("drop_count", 0) or 0)
+        except Exception:
+            drops = 0
+        avg_latency_s = tel.get("avg_delivery_latency_s")
+        avg_hops = tel.get("avg_delivery_hops")
+        try:
+            avg_latency_s = float(avg_latency_s) if avg_latency_s is not None else None
+        except Exception:
+            avg_latency_s = None
+        try:
+            avg_hops = float(avg_hops) if avg_hops is not None else None
+        except Exception:
+            avg_hops = None
 
+        top_reason = None
+        reasons = tel.get("drop_reasons")
+        if isinstance(reasons, dict) and reasons:
+            try:
+                top_reason = max(reasons.items(), key=lambda kv: float(kv[1]))[0]
+            except Exception:
+                top_reason = max(reasons.items(), key=lambda kv: str(kv[0]))[0]
+
+        per_node[node_id] = {
+            "deliveries": deliveries,
+            "avg_latency_s": avg_latency_s,
+            "avg_hops": avg_hops,
+            "drops": drops,
+            "top_reason": top_reason,
+        }
+
+    # Recompute overall from final per-node rows (CSV and telemetry fallback combined).
+    overall = {"deliveries": 0, "avg_latency_s": None, "avg_hops": None, "drops": 0}
+    latency_weighted_sum = 0.0
+    hops_weighted_sum = 0.0
+    for rec in per_node.values():
+        deliveries = int(rec.get("deliveries", 0) or 0)
+        drops = int(rec.get("drops", 0) or 0)
+        overall["deliveries"] += deliveries
+        overall["drops"] += drops
+        avg_latency_s = rec.get("avg_latency_s")
+        avg_hops = rec.get("avg_hops")
+        if avg_latency_s is not None and deliveries > 0:
+            latency_weighted_sum += float(avg_latency_s) * deliveries
+        if avg_hops is not None and deliveries > 0:
+            hops_weighted_sum += float(avg_hops) * deliveries
     if overall["deliveries"] > 0:
         overall["avg_latency_s"] = latency_weighted_sum / overall["deliveries"]
         overall["avg_hops"] = hops_weighted_sum / overall["deliveries"]
@@ -504,6 +662,8 @@ async def websocket_handler(request):
     ws = web.WebSocketResponse()
     await ws.prepare(request)
     node_id = None
+    session_kind = "software"
+    registered_ws = False
     try:
         # Expect first message from node to identify itself
         async for msg in ws:
@@ -512,9 +672,31 @@ async def websocket_handler(request):
                 # first message should be {"node_id": "..."} or it may be truth-only clients
                 if node_id is None and 'node_id' in data:
                     node_id = data['node_id']
-                    state.node_ws[node_id] = ws
+                    # Session kind is software by default; hardware takes ownership priority.
+                    session_kind = str(
+                        data.get("endpoint_kind")
+                        or state.nodes.get(node_id, {}).get("endpoint_kind")
+                        or "software"
+                    ).strip().lower()
+                    if session_kind not in {"software", "hardware"}:
+                        session_kind = "software"
+
+                    sessions = state.node_ws_sessions.setdefault(node_id, [])
+                    sessions.append({
+                        "ws": ws,
+                        "kind": session_kind,
+                        "connected_at": time.time(),
+                    })
+                    await _recompute_node_owner(node_id)
+                    await _ensure_valid_leader()
+                    registered_ws = True
                     state.subscribers.add(ws)
-                    print(f"[CEN] Registered WS for {node_id}. subscribers={len(state.subscribers)}")
+                    active_ws = state.node_ws.get(node_id)
+                    owner = "active" if active_ws is ws else "standby"
+                    print(
+                        f"[CEN] Registered WS for {node_id} ({session_kind}, {owner}). "
+                        f"subscribers={len(state.subscribers)}"
+                    )
                     if state.current_seed is not None:
                         await ws.send_str(json.dumps({"type": "seed_update", "seed": state.current_seed}))
                     if state.current_routing_mode is not None:
@@ -546,9 +728,20 @@ async def websocket_handler(request):
                 break
     finally:
         # cleanup
-        if node_id and node_id in state.node_ws:
-            del state.node_ws[node_id]
-            print(f"[CEN] Removed WS for {node_id}")
+        if node_id and registered_ws:
+            sessions = state.node_ws_sessions.get(node_id, [])
+            state.node_ws_sessions[node_id] = [s for s in sessions if s.get("ws") is not ws]
+            if not state.node_ws_sessions[node_id]:
+                state.node_ws_sessions.pop(node_id, None)
+            # Recompute owner (hardware > software) and fallback if needed.
+            await _recompute_node_owner(node_id)
+            if node_id not in state.node_ws:
+                print(f"[CEN] Removed WS for {node_id} (no remaining sessions)")
+            else:
+                new_owner = _pick_active_session(node_id)
+                kind = new_owner.get("kind", "software") if new_owner else "software"
+                print(f"[CEN] WS closed for {node_id}; active owner now {kind}")
+            await _ensure_valid_leader()
         state.subscribers.discard(ws)
         await ws.close()
     return ws
@@ -598,7 +791,126 @@ async def truth_loop():
         # Pace the broadcast so nodes have time to process
         await asyncio.sleep(state.tick_interval_s)
 
-async def start_server(oef_path, host="0.0.0.0", port=8000):
+def _start_managed_soft_nodes(count, port, leader_id="sat-01", routing_mode="heuristic"):
+    procs = []
+    if count <= 0:
+        return procs
+    cen_base = f"http://127.0.0.1:{port}"
+    cen_ws = f"ws://127.0.0.1:{port}/ws_truth"
+    for i in range(1, count + 1):
+        node_id = f"sat-{i:02d}"
+        cmd = [
+            sys.executable,
+            "node_agent.py",
+            "--id",
+            node_id,
+            "--endpoint-kind",
+            "software",
+            "--routing-mode",
+            routing_mode,
+        ]
+        if node_id == leader_id:
+            cmd.append("--leader")
+        env = os.environ.copy()
+        env["CEN_BASE"] = cen_base
+        env["CEN_WS"] = cen_ws
+        p = subprocess.Popen(cmd, cwd=ROOT, env=env)
+        procs.append(p)
+    return procs
+
+
+def _start_single_soft_node(node_id, port, leader_id="sat-01", routing_mode="heuristic"):
+    cen_base = f"http://127.0.0.1:{port}"
+    cen_ws = f"ws://127.0.0.1:{port}/ws_truth"
+    cmd = [
+        sys.executable,
+        "node_agent.py",
+        "--id",
+        node_id,
+        "--endpoint-kind",
+        "software",
+        "--routing-mode",
+        routing_mode,
+    ]
+    if node_id == leader_id:
+        cmd.append("--leader")
+    env = os.environ.copy()
+    env["CEN_BASE"] = cen_base
+    env["CEN_WS"] = cen_ws
+    return subprocess.Popen(cmd, cwd=ROOT, env=env)
+
+
+def _sat_sort_key(node_id):
+    try:
+        return int(str(node_id).split("-")[-1])
+    except Exception:
+        return 10**9
+
+
+def _reconcile_scale_soft_nodes(target_node_ids, port, leader_id="sat-01", routing_mode="heuristic"):
+    global managed_scale_soft_nodes
+    target_set = set(target_node_ids or [])
+
+    # Stop nodes no longer needed.
+    for node_id in list(managed_scale_soft_nodes.keys()):
+        proc = managed_scale_soft_nodes.get(node_id)
+        dead = (proc is None) or (proc.poll() is not None)
+        if node_id not in target_set or dead:
+            if proc is not None and proc.poll() is None:
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=3)
+                except Exception:
+                    try:
+                        proc.kill()
+                    except Exception:
+                        pass
+            managed_scale_soft_nodes.pop(node_id, None)
+
+    # Start missing target nodes.
+    for node_id in sorted(target_set, key=_sat_sort_key):
+        proc = managed_scale_soft_nodes.get(node_id)
+        if proc is not None and proc.poll() is None:
+            continue
+        managed_scale_soft_nodes[node_id] = _start_single_soft_node(
+            node_id,
+            int(port),
+            leader_id=leader_id,
+            routing_mode=routing_mode,
+        )
+    print(f"[CEN] Scaled software nodes active: {sorted(managed_scale_soft_nodes.keys(), key=_sat_sort_key)}")
+
+
+def _stop_managed_soft_nodes(procs):
+    for p in procs:
+        try:
+            if p.poll() is None:
+                p.terminate()
+        except Exception:
+            pass
+    for p in procs:
+        try:
+            if p.poll() is None:
+                p.wait(timeout=3)
+        except Exception:
+            try:
+                p.kill()
+            except Exception:
+                pass
+
+
+async def start_server(
+    oef_path,
+    host="0.0.0.0",
+    port=8000,
+    auto_soft_nodes=0,
+    auto_soft_leader="sat-01",
+    auto_soft_routing_mode="heuristic",
+):
+    global managed_soft_port, managed_soft_leader, managed_soft_routing_mode
+    managed_soft_port = int(port)
+    managed_soft_leader = auto_soft_leader
+    managed_soft_routing_mode = auto_soft_routing_mode
     state.load_oef(oef_path)
 
     app = web.Application()
@@ -612,12 +924,29 @@ async def start_server(oef_path, host="0.0.0.0", port=8000):
     print(f"[CEN] Server started at http://{host}:{port}")
     print(f"Loaded OEF entries: {len(state.oef)}")
 
+    global managed_soft_nodes
+    managed_soft_nodes = _start_managed_soft_nodes(
+        int(auto_soft_nodes),
+        int(port),
+        leader_id=auto_soft_leader,
+        routing_mode=auto_soft_routing_mode,
+    )
+    if managed_soft_nodes:
+        print(
+            f"[CEN] Auto-started {len(managed_soft_nodes)} software node(s). "
+            f"leader={auto_soft_leader}, mode={auto_soft_routing_mode}"
+        )
+
     # Start truth loop in the background
     asyncio.create_task(truth_loop())
 
     # Keep the server running forever
-    while True:
-        await asyncio.sleep(3600)
+    try:
+        while True:
+            await asyncio.sleep(3600)
+    finally:
+        _stop_managed_soft_nodes(managed_soft_nodes)
+        _stop_managed_soft_nodes(list(managed_scale_soft_nodes.values()))
 
 
 
@@ -759,9 +1088,24 @@ if __name__ == "__main__":
     parser.add_argument("--oef", default="./contacts_5sat_intermittent_1500km.json")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--auto-soft-nodes", type=int, default=0,
+                        help="Auto-start N local software node_agent processes (sat-01..sat-N).")
+    parser.add_argument("--auto-soft-leader", default="sat-01",
+                        help="Leader node ID for auto-started software nodes.")
+    parser.add_argument("--auto-soft-routing-mode", choices=["heuristic", "ml_shadow", "ml_live"], default="heuristic",
+                        help="Routing mode for auto-started software nodes.")
     args = parser.parse_args()
 
     oef_full = os.path.join(ROOT, args.oef)
     if not os.path.exists(oef_full):
         print(f"[WARN] OEF file not found at {oef_full}, using empty state.")
-    asyncio.run(start_server(oef_full, host=args.host, port=args.port))
+    asyncio.run(
+        start_server(
+            oef_full,
+            host=args.host,
+            port=args.port,
+            auto_soft_nodes=args.auto_soft_nodes,
+            auto_soft_leader=args.auto_soft_leader,
+            auto_soft_routing_mode=args.auto_soft_routing_mode,
+        )
+    )

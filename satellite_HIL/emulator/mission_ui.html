@@ -159,6 +159,11 @@
       </div>
 
       <div class="card" style="margin-top:16px;">
+        <div class="label">Node Handoff</div>
+        <div id="handoff-table" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
         <div class="label">Stats</div>
         <div id="stats-overall" class="row" style="margin-top:10px; gap:16px;"></div>
         <div id="stats-table" style="margin-top:12px;"></div>
@@ -208,6 +213,34 @@
         document.getElementById("tick-index").textContent = data.tick_index;
         document.getElementById("leader").textContent = data.current_leader || "-";
         document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+
+        const handoff = data.handoff || {};
+        const rows = Object.entries(handoff).map(([node, info]) => {
+          const sessions = (info.sessions || []).map((s) => {
+            return `${s.kind}${s.active ? " (active)" : " (standby)"}`;
+          }).join(", ");
+          return `
+            <tr>
+              <td>${node}</td>
+              <td>${info.active_kind || "-"}</td>
+              <td>${fmt(info.session_count)}</td>
+              <td>${sessions || "-"}</td>
+            </tr>
+          `;
+        }).join("");
+        document.getElementById("handoff-table").innerHTML = `
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left; color: var(--muted); font-size:12px;">
+                <th>Node</th>
+                <th>Active Kind</th>
+                <th>Sessions</th>
+                <th>Session Detail</th>
+              </tr>
+            </thead>
+            <tbody>${rows || "<tr><td colspan='4'>No registered sessions yet</td></tr>"}</tbody>
+          </table>
+        `;
       }
 
       async function cmd(name) {
