@@ -598,7 +598,7 @@ async def truth_loop():
         # Pace the broadcast so nodes have time to process
         await asyncio.sleep(state.tick_interval_s)
 
-async def start_server(oef_path, host="127.0.0.1", port=8000):
+async def start_server(oef_path, host="0.0.0.0", port=8000):
     state.load_oef(oef_path)
 
     app = web.Application()
@@ -757,10 +757,11 @@ if __name__ == "__main__":
     #parser.add_argument("--oef", default="./oef_examples/sample_oef.json")
     #parser.add_argument("--oef", default="./contacts_poliastro_full.json")
     parser.add_argument("--oef", default="./contacts_5sat_intermittent_1500km.json")
+    parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
 
     oef_full = os.path.join(ROOT, args.oef)
     if not os.path.exists(oef_full):
         print(f"[WARN] OEF file not found at {oef_full}, using empty state.")
-    asyncio.run(start_server(oef_full, host="127.0.0.1", port=args.port))
+    asyncio.run(start_server(oef_full, host=args.host, port=args.port))
