@@ -1,0 +1,2599 @@
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8502
+  Network URL: http://10.0.0.108:8502
+  External URL: http://73.15.20.214:8502
+
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Loaded episode 1: 20,000 rows
+INFO:core.data_loader:Loaded episode 2: 20,000 rows
+INFO:core.data_loader:Loaded episode 3: 20,000 rows
+INFO:core.data_loader:Loaded episode 4: 20,000 rows
+INFO:core.data_loader:Loaded episode 5: 20,000 rows
+INFO:core.data_loader:Loaded episode 6: 20,000 rows
+INFO:core.data_loader:Loaded episode 7: 20,000 rows
+INFO:core.data_loader:Loaded episode 8: 20,000 rows
+INFO:core.data_loader:Loaded episode 9: 20,000 rows
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Parquet cache already exists at C:\Users\ben10\Documents\GitHub\satlyt-hil\artifacts\cache
+INFO:core.data_loader:Loading raw data from C:\Users\ben10\Documents\GitHub\satlyt-hil\artifacts\large_dataset.csv
+INFO:core.data_loader:Loaded 100,000 rows with 20 columns
+INFO:core.profiling:Profiling dataset
+INFO:core.profiling:Verifying label rule
+INFO:core.profiling:Label verification: Label indicates BEST CANDIDATE: optimal choice within each decision group
+INFO:core.profiling:Profile complete: 100,000 rows, 5 episodes, 992 satellites
+INFO:core.profiling:Profile saved to C:\Users\ben10\Documents\GitHub\satlyt-hil\artifacts\profile.json
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.baselines:Initialized progress_greedy baseline with params: {'alpha': 1.0, 'beta': 1.5, 'gamma': 1.0, 'kappa': 4.0, 'nonprogress_penalty': 0.8}
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0480 to sat-0572 at tick 0
+WARNING:core.router:No direct group for (sat-0417, sat-0572), using graph fallback
+WARNING:core.router:No path found in graph from sat-0417 to sat-0572
+INFO:core.router:Routing from sat-0387 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0415
+INFO:core.router:Routing from sat-0125 to sat-0675 at tick 0
+WARNING:core.router:No direct group for (sat-0561, sat-0675), using graph fallback
+WARNING:core.router:No path found in graph from sat-0561 to sat-0675
+INFO:core.router:Routing from sat-0209 to sat-0238 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0238), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0238
+INFO:core.router:Routing from sat-0501 to sat-0371 at tick 0
+WARNING:core.router:No direct group for (sat-0533, sat-0371), using graph fallback
+WARNING:core.router:No path found in graph from sat-0533 to sat-0371
+INFO:core.router:Routing from sat-0299 to sat-0363 at tick 0
+WARNING:core.router:No direct group for (sat-0611, sat-0363), using graph fallback
+WARNING:core.router:No path found in graph from sat-0611 to sat-0363
+INFO:core.router:Routing from sat-0135 to sat-0564 at tick 0
+WARNING:core.router:No direct group for (sat-0260, sat-0564), using graph fallback
+WARNING:core.router:No path found in graph from sat-0260 to sat-0564
+INFO:core.router:Routing from sat-0460 to sat-0912 at tick 0
+WARNING:core.router:No direct group for (sat-0896, sat-0912), using graph fallback
+WARNING:core.router:No path found in graph from sat-0896 to sat-0912
+INFO:core.router:Routing from sat-0405 to sat-0415 at tick 0
+WARNING:core.router:No direct group for (sat-0280, sat-0415), using graph fallback
+WARNING:core.router:No path found in graph from sat-0280 to sat-0415
+INFO:core.router:Routing from sat-0127 to sat-0260 at tick 0
+WARNING:core.router:No direct group for (sat-0622, sat-0260), using graph fallback
+WARNING:core.router:No path found in graph from sat-0622 to sat-0260
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0461 to sat-0187 at tick 0
+WARNING:core.router:No direct group for (sat-0928, sat-0187), using graph fallback
+WARNING:core.router:No path found in graph from sat-0928 to sat-0187
+INFO:core.router:Routing from sat-0047 to sat-0761 at tick 0
+WARNING:core.router:No direct group for (sat-0543, sat-0761), using graph fallback
+WARNING:core.router:No path found in graph from sat-0543 to sat-0761
+INFO:core.router:Routing from sat-0616 to sat-0323 at tick 0
+WARNING:core.router:No direct group for (sat-0710, sat-0323), using graph fallback
+WARNING:core.router:No path found in graph from sat-0710 to sat-0323
+INFO:core.router:Routing from sat-0450 to sat-0990 at tick 0
+WARNING:core.router:No direct group for (sat-0139, sat-0990), using graph fallback
+WARNING:core.router:No path found in graph from sat-0139 to sat-0990
+INFO:core.router:Routing from sat-0347 to sat-0704 at tick 0
+WARNING:core.router:No direct group for (sat-0689, sat-0704), using graph fallback
+WARNING:core.router:No path found in graph from sat-0689 to sat-0704
+INFO:core.router:Routing from sat-0062 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0527, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0527 to sat-0480
+INFO:core.router:Routing from sat-0699 to sat-0524 at tick 0
+WARNING:core.router:No direct group for (sat-0730, sat-0524), using graph fallback
+WARNING:core.router:No path found in graph from sat-0730 to sat-0524
+INFO:core.router:Routing from sat-0862 to sat-0851 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0851), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0851
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0942 to sat-0833 at tick 0
+WARNING:core.router:No direct group for (sat-0416, sat-0833), using graph fallback
+WARNING:core.router:No path found in graph from sat-0416 to sat-0833
+INFO:core.router:Routing from sat-0326 to sat-0406 at tick 0
+WARNING:core.router:No direct group for (sat-0295, sat-0406), using graph fallback
+WARNING:core.router:No path found in graph from sat-0295 to sat-0406
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+INFO:core.router:Routing from sat-0143 to sat-0203 at tick 0
+WARNING:core.router:No direct group for (sat-0670, sat-0203), using graph fallback
+WARNING:core.router:No path found in graph from sat-0670 to sat-0203
+INFO:core.router:Routing from sat-0217 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0248, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0248 to sat-0033
+INFO:core.router:Routing from sat-0962 to sat-0688 at tick 0
+WARNING:core.router:No direct group for (sat-0931, sat-0688), using graph fallback
+WARNING:core.router:No path found in graph from sat-0931 to sat-0688
+INFO:core.router:Routing from sat-0053 to sat-0757 at tick 0
+WARNING:core.router:No direct group for (sat-0052, sat-0757), using graph fallback
+WARNING:core.router:No path found in graph from sat-0052 to sat-0757
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0735 to sat-0275 at tick 0
+WARNING:core.router:No direct group for (sat-0271, sat-0275), using graph fallback
+WARNING:core.router:No path found in graph from sat-0271 to sat-0275
+INFO:core.router:Routing from sat-0919 to sat-0093 at tick 0
+WARNING:core.router:No direct group for (sat-0855, sat-0093), using graph fallback
+WARNING:core.router:No path found in graph from sat-0855 to sat-0093
+INFO:core.router:Routing from sat-0493 to sat-0589 at tick 0
+WARNING:core.router:No direct group for (sat-0524, sat-0589), using graph fallback
+WARNING:core.router:No path found in graph from sat-0524 to sat-0589
+INFO:core.router:Routing from sat-0735 to sat-0176 at tick 0
+WARNING:core.router:No direct group for (sat-0237, sat-0176), using graph fallback
+WARNING:core.router:No path found in graph from sat-0237 to sat-0176
+INFO:core.router:Routing from sat-0150 to sat-0480 at tick 0
+WARNING:core.router:No direct group for (sat-0056, sat-0480), using graph fallback
+WARNING:core.router:No path found in graph from sat-0056 to sat-0480
+INFO:core.router:Routing from sat-0330 to sat-0432 at tick 0
+WARNING:core.router:No direct group for (sat-0268, sat-0432), using graph fallback
+WARNING:core.router:No path found in graph from sat-0268 to sat-0432
+INFO:core.router:Routing from sat-0680 to sat-0644 at tick 0
+WARNING:core.router:No direct group for (sat-0742, sat-0644), using graph fallback
+WARNING:core.router:No path found in graph from sat-0742 to sat-0644
+INFO:core.router:Routing from sat-0647 to sat-0559 at tick 0
+WARNING:core.router:No direct group for (sat-0773, sat-0559), using graph fallback
+WARNING:core.router:No path found in graph from sat-0773 to sat-0559
+INFO:core.router:Routing from sat-0867 to sat-0718 at tick 0
+WARNING:core.router:No direct group for (sat-0835, sat-0718), using graph fallback
+WARNING:core.router:No path found in graph from sat-0835 to sat-0718
+INFO:core.router:Routing from sat-0375 to sat-0456 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0456), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0456
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0945 to sat-0136 at tick 0
+WARNING:core.router:No direct group for (sat-0913, sat-0136), using graph fallback
+WARNING:core.router:No path found in graph from sat-0913 to sat-0136
+INFO:core.router:Routing from sat-0345 to sat-0482 at tick 0
+WARNING:core.router:No direct group for (sat-0564, sat-0482), using graph fallback
+WARNING:core.router:No path found in graph from sat-0564 to sat-0482
+INFO:core.router:Routing from sat-0890 to sat-0672 at tick 0
+WARNING:core.router:No direct group for (sat-0178, sat-0672), using graph fallback
+WARNING:core.router:No path found in graph from sat-0178 to sat-0672
+INFO:core.router:Routing from sat-0105 to sat-0414 at tick 0
+WARNING:core.router:No direct group for (sat-0137, sat-0414), using graph fallback
+WARNING:core.router:No path found in graph from sat-0137 to sat-0414
+INFO:core.router:Routing from sat-0892 to sat-0119 at tick 0
+WARNING:core.router:No direct group for (sat-0305, sat-0119), using graph fallback
+WARNING:core.router:No path found in graph from sat-0305 to sat-0119
+INFO:core.router:Routing from sat-0196 to sat-0265 at tick 0
+WARNING:core.router:No direct group for (sat-0165, sat-0265), using graph fallback
+WARNING:core.router:No path found in graph from sat-0165 to sat-0265
+INFO:core.router:Routing from sat-0893 to sat-0968 at tick 0
+WARNING:core.router:No direct group for (sat-0335, sat-0968), using graph fallback
+WARNING:core.router:No path found in graph from sat-0335 to sat-0968
+INFO:core.router:Routing from sat-0407 to sat-0031 at tick 0
+WARNING:core.router:No direct group for (sat-0344, sat-0031), using graph fallback
+WARNING:core.router:No path found in graph from sat-0344 to sat-0031
+INFO:core.router:Routing from sat-0815 to sat-0739 at tick 0
+WARNING:core.router:No direct group for (sat-0785, sat-0739), using graph fallback
+WARNING:core.router:No path found in graph from sat-0785 to sat-0739
+INFO:core.router:Routing from sat-0847 to sat-0218 at tick 0
+WARNING:core.router:No direct group for (sat-0414, sat-0218), using graph fallback
+WARNING:core.router:No path found in graph from sat-0414 to sat-0218
+INFO:core.router:Routing from sat-0042 to sat-0033 at tick 0
+WARNING:core.router:No direct group for (sat-0354, sat-0033), using graph fallback
+WARNING:core.router:No path found in graph from sat-0354 to sat-0033
+INFO:core.router:Routing from sat-0200 to sat-0707 at tick 0
+WARNING:core.router:No direct group for (sat-0263, sat-0707), using graph fallback
+WARNING:core.router:No path found in graph from sat-0263 to sat-0707
+INFO:core.router:Routing from sat-0974 to sat-0667 at tick 0
+WARNING:core.router:No direct group for (sat-0013, sat-0667), using graph fallback
+WARNING:core.router:No path found in graph from sat-0013 to sat-0667
+INFO:core.router:Routing from sat-0942 to sat-0548 at tick 0
+WARNING:core.router:No direct group for (sat-0478, sat-0548), using graph fallback
+WARNING:core.router:No path found in graph from sat-0478 to sat-0548
+INFO:core.router:Routing from sat-0353 to sat-0740 at tick 0
+WARNING:core.router:No direct group for (sat-0972, sat-0740), using graph fallback
+WARNING:core.router:No path found in graph from sat-0972 to sat-0740
+INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
+WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
+WARNING:core.router:No path found in graph from sat-0410 to sat-0313

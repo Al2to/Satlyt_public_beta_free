@@ -22,6 +22,15 @@ from core.config import (
 from core.emulator_manager import CenClient, default_node_ids, discover_scenarios, get_process_manager
 
 
+def _safe_dataframe(df: pd.DataFrame) -> None:
+    """Render dataframes across Streamlit versions with graceful fallback."""
+    try:
+        st.dataframe(df, use_container_width=True, hide_index=True)
+    except TypeError:
+        # Older Streamlit versions don't support hide_index.
+        st.dataframe(df, use_container_width=True)
+
+
 def _render_response(ok: bool, payload: dict[str, Any], success_label: str) -> None:
     if ok:
         st.success(success_label)
@@ -82,7 +91,7 @@ def _render_dict_table(title: str, payload: dict[str, Any], index_name: str) -> 
         else:
             row["value"] = _normalize_cell_value(values)
         rows.append(row)
-    st.dataframe(_to_arrow_safe_df(rows), width="stretch", hide_index=True)
+    _safe_dataframe(_to_arrow_safe_df(rows))
 
 
 def _render_key_value_table(title: str, payload: dict[str, Any]) -> None:
@@ -91,7 +100,7 @@ def _render_key_value_table(title: str, payload: dict[str, Any]) -> None:
         st.info(f"No {title.lower()} available yet.")
         return
     rows = [{"field": key, "value": _normalize_cell_value(value)} for key, value in payload.items()]
-    st.dataframe(_to_arrow_safe_df(rows), width="stretch", hide_index=True)
+    _safe_dataframe(_to_arrow_safe_df(rows))
 
 
 def _render_rows_table(title: str, rows: list[dict[str, Any]], limit: int = 100) -> None:
@@ -100,7 +109,7 @@ def _render_rows_table(title: str, rows: list[dict[str, Any]], limit: int = 100)
         st.info(f"No {title.lower()} available yet.")
         return
     shown = rows[:limit]
-    st.dataframe(_to_arrow_safe_df(shown), width="stretch", hide_index=True)
+    _safe_dataframe(_to_arrow_safe_df(shown))
     if len(rows) > limit:
         st.caption(f"Showing first {limit} of {len(rows)} rows.")
 
@@ -221,7 +230,7 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
 
     process_rows = process_mgr.process_rows()
     if process_rows:
-        st.dataframe(pd.DataFrame(process_rows), use_container_width=True, hide_index=True)
+        _safe_dataframe(pd.DataFrame(process_rows))
     else:
         st.info("No managed emulator processes are running.")
 

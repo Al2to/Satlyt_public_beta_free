@@ -45,6 +45,17 @@ ALGO_LABELS = {
 }
 
 
+def _safe_dataframe(df: pd.DataFrame, use_container_width: bool = True, height: int | None = None) -> None:
+    """Render dataframes across Streamlit versions with graceful fallback."""
+    kwargs = {"use_container_width": use_container_width}
+    if height is not None:
+        kwargs["height"] = height
+    try:
+        st.dataframe(df, hide_index=True, **kwargs)
+    except TypeError:
+        st.dataframe(df, **kwargs)
+
+
 def format_algorithm_label(name: str) -> str:
     return ALGO_LABELS.get(name, name)
 
@@ -506,12 +517,7 @@ with main_col:
                     })
 
                 summary_df = pd.DataFrame(summary_data)
-                st.dataframe(
-                    summary_df,
-                    use_container_width=True,
-                    height=400,
-                    hide_index=True
-                )
+                _safe_dataframe(summary_df, use_container_width=True, height=400)
 
                 st.markdown("### Route Details")
                 route_map = {r['id']: r for r in filtered_routes}
@@ -555,11 +561,7 @@ with main_col:
 
                     if len(route_result.hop_data) > 0:
                         st.markdown("#### Hop-by-Hop Details")
-                        st.dataframe(
-                            route_result.hop_data,
-                            use_container_width=True,
-                            hide_index=True
-                        )
+                        _safe_dataframe(route_result.hop_data, use_container_width=True)
 
                         csv = route_result.hop_data.to_csv(index=False)
                         st.download_button(
@@ -746,7 +748,7 @@ with analytics_inner_tab:
                     })
 
             comparison_df = pd.DataFrame(comparison_data)
-            st.dataframe(comparison_df, use_container_width=True, hide_index=True)
+            _safe_dataframe(comparison_df, use_container_width=True)
 
             st.markdown("### Path Details")
             for algo_name, result in results.items():
@@ -771,7 +773,7 @@ with analytics_inner_tab:
                         st.markdown(f"**Path ({len(result.path)} nodes, {len(result.path)-1} hops):** {path_str}")
 
                         if len(result.hop_data) > 0:
-                            st.dataframe(result.hop_data, use_container_width=True, hide_index=True)
+                            _safe_dataframe(result.hop_data, use_container_width=True)
                         else:
                             st.info("No hop data available for this algorithm.")
         else:
@@ -830,17 +832,23 @@ with orbit_inner_tab:
 with mission_inner_tab:
     st.subheader("Mission Operations")
     st.caption("Unified surface: stable embedded mission page by default.")
-    mission_mode = st.radio(
+    mission_mode_labels = [
+        "Integrated Controls (Lite, Recommended)",
+        "Embedded (Stable)",
+        "Integrated Controls (Experimental)",
+    ]
+    mission_mode_label = st.radio(
         "Mission UI Mode",
-        options=["integrated_lite", "embedded", "integrated_experimental"],
-        format_func=lambda x: (
-            "Integrated Controls (Lite, Recommended)"
-            if x == "integrated_lite"
-            else ("Embedded (Stable)" if x == "embedded" else "Integrated Controls (Experimental)")
-        ),
+        options=mission_mode_labels,
         horizontal=True,
         key="mission_ui_mode",
     )
+    mission_mode_map = {
+        "Integrated Controls (Lite, Recommended)": "integrated_lite",
+        "Embedded (Stable)": "embedded",
+        "Integrated Controls (Experimental)": "integrated_experimental",
+    }
+    mission_mode = mission_mode_map.get(mission_mode_label, "integrated_lite")
 
     if mission_mode == "embedded":
         mission_base_url = st.text_input(
