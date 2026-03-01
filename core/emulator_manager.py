@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
@@ -19,6 +20,7 @@ from core.config import (
     DEFAULT_CEN_PORT,
     DEFAULT_NODE_IDS,
     DEFAULT_NODE_ROUTING_MODE,
+    DEFAULT_NODE_TRAFFIC_PROB,
     EMULATOR_DIR,
     EMULATOR_MODEL_PATH,
     EMULATOR_SCENARIO_PATH,
@@ -152,6 +154,7 @@ class EmulatorProcessManager:
         routing_mode: str = DEFAULT_NODE_ROUTING_MODE,
         model_path: str = EMULATOR_MODEL_PATH,
         cen_base: str = DEFAULT_CEN_BASE_URL,
+        traffic_prob: float = DEFAULT_NODE_TRAFFIC_PROB,
     ) -> Tuple[bool, str]:
         script = EMULATOR_DIR / "node_agent.py"
         if not script.exists():
@@ -172,6 +175,7 @@ class EmulatorProcessManager:
         node_env = {
             "CEN_BASE": cen_base,
             "CEN_WS": self._to_ws_truth_url(cen_base),
+            "SAT_HIL_NODE_TRAFFIC_PROB": str(traffic_prob),
         }
         return self._start(f"node:{node_id}", f"Node {node_id}", cmd, EMULATOR_DIR, log_path, env=node_env)
 
@@ -226,7 +230,20 @@ class CenClient:
         url = f"{self.base_url}{path}"
         try:
             response = requests.request(method, url, json=payload, timeout=self.timeout_s)
-            data = response.json()
+            try:
+                data = response.json()
+            except Exception:
+                raw_text = response.text or ""
+                if raw_text.strip():
+                    try:
+                        # Some deployments may emit extra non-JSON bytes before valid JSON.
+                        decoder = json.JSONDecoder()
+                        parsed, _ = decoder.raw_decode(raw_text.lstrip())
+                        data = parsed if isinstance(parsed, dict) else {"data": parsed}
+                    except Exception:
+                        data = {"raw_text": raw_text[:500]}
+                else:
+                    data = {}
             if response.status_code >= 400:
                 return False, {"status_code": response.status_code, "error": data}
             return True, data
@@ -287,7 +304,7 @@ def get_process_manager() -> EmulatorProcessManager:
 def discover_scenarios() -> list[str]:
     if not EMULATOR_DIR.exists():
         return []
-    paths = sorted(p.name for p in EMULATOR_DIR.glob("contacts*.json"))
+    paths = sorted(p.name for p in EMULATOR_DIR.glob("*.json"))
     if not paths:
         paths = [EMULATOR_SCENARIO_PATH]
     return paths

@@ -6,6 +6,8 @@ from __future__ import annotations
 import time
 import json
 from typing import Any, Optional
+from pathlib import Path
+from datetime import datetime
 from urllib.parse import urlparse, urlunparse
 
 import pandas as pd
@@ -15,11 +17,15 @@ from core.config import (
     DEFAULT_CEN_BASE_URL,
     DEFAULT_CEN_PORT,
     DEFAULT_NODE_ROUTING_MODE,
+    DEFAULT_NODE_TRAFFIC_PROB,
     EMULATOR_DIR,
     EMULATOR_MODEL_PATH,
     EMULATOR_SCENARIO_PATH,
 )
 from core.emulator_manager import CenClient, default_node_ids, discover_scenarios, get_process_manager
+
+DISPLAY_NODE_IDS = [f"sat-{i:02d}" for i in range(1, 6)]
+PACKET_RUNS_DIRNAME = "packet_runs"
 
 
 def _safe_dataframe(df: pd.DataFrame) -> None:
@@ -55,6 +61,50 @@ def _fetch_mission_snapshot(client: CenClient) -> dict[str, tuple[bool, dict[str
         "telemetry": client.telemetry(),
         "stats": client.mission_stats(),
     }
+
+
+def _wait_for_cen(client: CenClient, timeout_s: float = 8.0) -> tuple[bool, dict[str, Any]]:
+    deadline = time.time() + timeout_s
+    last_payload: dict[str, Any] = {"error": "CEN did not become ready in time."}
+    while time.time() < deadline:
+        ok, payload = client.health()
+        if ok:
+            return True, payload
+        last_payload = payload
+        time.sleep(0.25)
+    return False, last_payload
+
+
+def _scenario_node_ids(scenario_name: str) -> list[str]:
+    """Infer node IDs from scenario JSON (vehicles + contact endpoints)."""
+    scenario_path = Path(scenario_name)
+    if not scenario_path.is_absolute():
+        scenario_path = EMULATOR_DIR / scenario_path
+    if not scenario_path.exists():
+        return []
+    try:
+        payload = json.loads(scenario_path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    if not isinstance(payload, list):
+        return []
+    node_ids: set[str] = set()
+    for tick in payload:
+        if not isinstance(tick, dict):
+            continue
+        for vehicle in tick.get("vehicles", []) or []:
+            if isinstance(vehicle, dict):
+                vid = vehicle.get("id")
+                if isinstance(vid, str) and vid.strip():
+                    node_ids.add(vid.strip())
+        for contact in tick.get("contacts", []) or []:
+            if not isinstance(contact, dict):
+                continue
+            for key in ("a", "b"):
+                val = contact.get(key)
+                if isinstance(val, str) and val.strip():
+                    node_ids.add(val.strip())
+    return sorted(node_ids)
 
 
 def _normalize_cen_base_for_local_client(raw_url: str) -> tuple[str, bool]:
@@ -140,6 +190,185 @@ def _to_arrow_safe_df(rows: list[dict[str, Any]]) -> pd.DataFrame:
     return df
 
 
+def _filter_dict_by_node(payload: dict[str, Any], allowed_nodes: list[str]) -> dict[str, Any]:
+    allowed = set(allowed_nodes)
+    return {k: v for k, v in payload.items() if k in allowed}
+
+
+def _filter_flow_matrix(rows: list[dict[str, Any]], allowed_nodes: list[str]) -> list[dict[str, Any]]:
+    allowed = set(allowed_nodes)
+    filtered: list[dict[str, Any]] = []
+    for row in rows:
+        src = row.get("src")
+        dst = row.get("dst")
+        if src in allowed and dst in allowed:
+            filtered.append(row)
+    return filtered
+
+
+def _filter_source_skew(rows: list[dict[str, Any]], allowed_nodes: list[str]) -> list[dict[str, Any]]:
+    allowed = set(allowed_nodes)
+    return [row for row in rows if row.get("src") in allowed]
+
+
+def _packet_runs_dir() -> Path:
+    return EMULATOR_DIR / "logs" / PACKET_RUNS_DIRNAME
+
+
+def _packet_run_index_path() -> Path:
+    return _packet_runs_dir() / "run_index.csv"
+
+
+def _read_csv_safe(path: Path) -> pd.DataFrame:
+    if not path.exists() or path.stat().st_size == 0:
+        return pd.DataFrame()
+    try:
+        return pd.read_csv(path)
+    except Exception:
+        return pd.DataFrame()
+
+
+def _collect_packet_summaries() -> pd.DataFrame:
+    rows: list[dict[str, Any]] = []
+    for delivery_path in sorted(EMULATOR_DIR.glob("sat-*_packet_log.csv")):
+        node_id = delivery_path.name.replace("_packet_log.csv", "")
+        drops_path = delivery_path.with_name(f"{node_id}_packet_log_dropped_packet.csv")
+
+        deliveries_df = _read_csv_safe(delivery_path)
+        drops_df = _read_csv_safe(drops_path)
+        deliveries = int(len(deliveries_df))
+        drops = int(len(drops_df))
+        total = deliveries + drops
+        delivery_rate = (deliveries / total) if total > 0 else 0.0
+
+        avg_latency = None
+        p95_latency = None
+        avg_hops = None
+        ml_deliveries = 0
+        if not deliveries_df.empty:
+            if "latency_s" in deliveries_df.columns:
+                latency_series = pd.to_numeric(deliveries_df["latency_s"], errors="coerce").dropna()
+                if len(latency_series) > 0:
+                    avg_latency = float(latency_series.mean())
+                    p95_latency = float(latency_series.quantile(0.95))
+            if "hops" in deliveries_df.columns:
+                hops_series = pd.to_numeric(deliveries_df["hops"], errors="coerce").dropna()
+                if len(hops_series) > 0:
+                    avg_hops = float(hops_series.mean())
+            if "was_ml_routing" in deliveries_df.columns:
+                ml_deliveries = int(pd.to_numeric(deliveries_df["was_ml_routing"], errors="coerce").fillna(0).sum())
+
+        rows.append(
+            {
+                "node_id": node_id,
+                "deliveries": deliveries,
+                "drops": drops,
+                "total": total,
+                "delivery_rate": delivery_rate,
+                "avg_latency_s": avg_latency,
+                "p95_latency_s": p95_latency,
+                "avg_hops": avg_hops,
+                "ml_deliveries": ml_deliveries,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def _overall_from_per_node(per_node_df: pd.DataFrame) -> dict[str, Any]:
+    if per_node_df.empty:
+        return {
+            "deliveries": 0,
+            "drops": 0,
+            "total": 0,
+            "delivery_rate": 0.0,
+            "avg_latency_s": None,
+            "avg_hops": None,
+            "ml_deliveries": 0,
+        }
+    deliveries = int(per_node_df["deliveries"].sum())
+    drops = int(per_node_df["drops"].sum())
+    total = deliveries + drops
+    delivery_rate = (deliveries / total) if total > 0 else 0.0
+
+    latency_values = pd.to_numeric(per_node_df["avg_latency_s"], errors="coerce").dropna()
+    hops_values = pd.to_numeric(per_node_df["avg_hops"], errors="coerce").dropna()
+    return {
+        "deliveries": deliveries,
+        "drops": drops,
+        "total": total,
+        "delivery_rate": delivery_rate,
+        "avg_latency_s": float(latency_values.mean()) if len(latency_values) > 0 else None,
+        "avg_hops": float(hops_values.mean()) if len(hops_values) > 0 else None,
+        "ml_deliveries": int(per_node_df["ml_deliveries"].sum()),
+    }
+
+
+def _append_run_index(row: dict[str, Any]) -> None:
+    index_path = _packet_run_index_path()
+    index_path.parent.mkdir(parents=True, exist_ok=True)
+    existing = _read_csv_safe(index_path)
+    updated = pd.concat([existing, pd.DataFrame([row])], ignore_index=True)
+    updated.to_csv(index_path, index=False)
+
+
+def _archive_raw_packet_logs(run_dir: Path) -> int:
+    copied = 0
+    patterns = [
+        "sat-*_packet_log.csv",
+        "sat-*_packet_log_dropped_packet.csv",
+        "sat-*_packet_log_routing_decisions.csv",
+        "packet_log.csv",
+        "packet_log_dropped_packet.csv",
+        "packet_log_routing_decisions.csv",
+    ]
+    for pattern in patterns:
+        for src in EMULATOR_DIR.glob(pattern):
+            if not src.exists():
+                continue
+            dst = run_dir / src.name
+            try:
+                dst.write_bytes(src.read_bytes())
+                copied += 1
+            except Exception:
+                continue
+    return copied
+
+
+def _snapshot_packet_run(run_tag: str, routing_mode: str, scenario_name: str) -> tuple[bool, str]:
+    per_node = _collect_packet_summaries()
+    if per_node.empty:
+        return False, "No satellite packet logs found yet."
+
+    run_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+    safe_tag = "".join(c if c.isalnum() or c in ("-", "_") else "_" for c in run_tag.strip()) or "run"
+    run_dir = _packet_runs_dir() / f"{run_id}_{safe_tag}"
+    run_dir.mkdir(parents=True, exist_ok=True)
+
+    per_node_path = run_dir / "per_node_summary.csv"
+    per_node.to_csv(per_node_path, index=False)
+    overall = _overall_from_per_node(per_node)
+    meta = {
+        "run_id": run_id,
+        "run_tag": safe_tag,
+        "routing_mode": routing_mode,
+        "scenario": scenario_name,
+        "timestamp": datetime.now().isoformat(timespec="seconds"),
+        **overall,
+    }
+    pd.DataFrame([meta]).to_csv(run_dir / "run_summary.csv", index=False)
+    raw_count = _archive_raw_packet_logs(run_dir)
+    _append_run_index({**meta, "run_dir": str(run_dir), "raw_files_copied": raw_count})
+    return True, f"Saved run snapshot: {run_dir.name} (raw files copied: {raw_count})"
+
+
+def _load_run_index() -> pd.DataFrame:
+    return _read_csv_safe(_packet_run_index_path())
+
+
+def _load_per_node_summary(run_dir: str) -> pd.DataFrame:
+    return _read_csv_safe(Path(run_dir) / "per_node_summary.csv")
+
+
 def render_mission_operations_tab(show_snapshots: bool = True) -> None:
     st.header("Mission Operations")
     st.caption("Unified controls for emulator runtime, mission APIs, and log-producing jobs.")
@@ -151,10 +380,16 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
 
     process_mgr = get_process_manager()
     scenario_options = discover_scenarios()
-    node_options = default_node_ids()
+    default_nodes = default_node_ids()
 
     st.subheader("Runtime Configuration")
     col_cfg1, col_cfg2, col_cfg3, col_cfg4 = st.columns(4)
+    scenario_choices = scenario_options if scenario_options else [EMULATOR_SCENARIO_PATH]
+    default_scenario_index = (
+        scenario_choices.index(EMULATOR_SCENARIO_PATH)
+        if EMULATOR_SCENARIO_PATH in scenario_choices
+        else 0
+    )
     with col_cfg1:
         cen_port = st.number_input("CEN Port", min_value=1, max_value=65535, value=DEFAULT_CEN_PORT)
     with col_cfg2:
@@ -162,7 +397,8 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
     with col_cfg3:
         selected_scenario = st.selectbox(
             "Scenario (OEF JSON)",
-            options=scenario_options if scenario_options else [EMULATOR_SCENARIO_PATH],
+            options=scenario_choices,
+            index=default_scenario_index,
         )
     with col_cfg4:
         cen_bind_host = st.text_input("CEN Bind Host", value="0.0.0.0")
@@ -172,41 +408,104 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
         st.info(f"CEN Base URL `0.0.0.0` is a bind address. Using `{client_base_url}` for UI API calls.")
 
     client = CenClient(client_base_url)
+    scenario_nodes = _scenario_node_ids(selected_scenario)
+    node_options = sorted(set(default_nodes) | set(scenario_nodes))
+    if scenario_nodes:
+        st.caption(f"Scenario nodes discovered: {', '.join(scenario_nodes)}")
+    else:
+        st.caption("Could not infer nodes from scenario JSON; using default node IDs.")
 
     st.subheader("Process Control")
     col_proc1, col_proc2 = st.columns(2)
-
-    with col_proc1:
-        if st.button("Start CEN Server", key="start_cen"):
-            ok, msg = process_mgr.start_cen(
-                port=int(cen_port),
-                scenario_path=selected_scenario,
-                host=cen_bind_host.strip() or "0.0.0.0",
-            )
-            if ok:
-                st.success(msg)
-            else:
-                st.warning(msg)
-        if st.button("Stop CEN Server", key="stop_cen"):
-            ok, msg = process_mgr.stop("cen")
-            if ok:
-                st.success(msg)
-            else:
-                st.info(msg)
 
     with col_proc2:
         selected_nodes = st.multiselect(
             "Nodes to launch",
             options=node_options,
             default=node_options,
+            key="selected_nodes_to_launch",
         )
-        leader_node = st.selectbox("Leader node", options=selected_nodes or node_options)
+        leader_node = st.selectbox(
+            "Leader node",
+            options=selected_nodes or node_options,
+            key="leader_node_select",
+        )
         node_routing_mode = st.selectbox(
             "Node routing mode",
             options=["heuristic", "ml_shadow", "ml_live"],
             index=["heuristic", "ml_shadow", "ml_live"].index(DEFAULT_NODE_ROUTING_MODE),
+            key="node_routing_mode_select",
         )
-        node_model_path = st.text_input("Node model path", value=EMULATOR_MODEL_PATH)
+        node_model_path = st.text_input("Node model path", value=EMULATOR_MODEL_PATH, key="node_model_path_input")
+        node_traffic_prob = st.number_input(
+            "Traffic generation prob/tick",
+            min_value=0.0,
+            max_value=1.0,
+            value=float(DEFAULT_NODE_TRAFFIC_PROB),
+            step=0.05,
+            key="node_traffic_prob_input",
+        )
+
+    with col_proc1:
+        if st.button("Start CEN Server", key="start_cen"):
+            start_ok, start_msg = process_mgr.start_cen(
+                port=int(cen_port),
+                scenario_path=selected_scenario,
+                host=cen_bind_host.strip() or "0.0.0.0",
+            )
+            if start_ok:
+                st.success(start_msg)
+            else:
+                st.info(f"{start_msg} Continuing with scenario reload and node sync.")
+
+            healthy, health_payload = _wait_for_cen(client)
+            if not healthy:
+                st.error("CEN server is not reachable yet; skipping scenario/node startup.")
+                st.json(health_payload)
+            else:
+                load_ok, load_payload = client.mission_load_scenario(selected_scenario)
+                if load_ok:
+                    st.success(f"Scenario loaded: {selected_scenario}")
+                else:
+                    st.error("Failed to load scenario.")
+                    st.json(load_payload)
+
+                nodes_to_start = scenario_nodes if scenario_nodes else node_options
+                if not nodes_to_start:
+                    st.warning("No scenario nodes discovered; no node agents were started.")
+                else:
+                    launch_leader = leader_node if leader_node in nodes_to_start else nodes_to_start[0]
+                    st.info(
+                        f"Launching all scenario nodes for emulation/handoff ({len(nodes_to_start)} total). "
+                        f"Leader: {launch_leader}"
+                    )
+                    for node_id in nodes_to_start:
+                        ok, msg = process_mgr.start_node(
+                            node_id=node_id,
+                            leader=node_id == launch_leader,
+                            routing_mode=node_routing_mode,
+                            model_path=node_model_path,
+                            cen_base=client_base_url,
+                            traffic_prob=float(node_traffic_prob),
+                        )
+                        if ok:
+                            st.success(msg)
+                        else:
+                            st.info(msg)
+
+                mission_ok, mission_payload = client.mission_start()
+                if mission_ok:
+                    st.success("Mission started.")
+                else:
+                    st.error("Failed to start mission.")
+                    st.json(mission_payload)
+
+        if st.button("Stop CEN Server", key="stop_cen"):
+            ok, msg = process_mgr.stop("cen")
+            if ok:
+                st.success(msg)
+            else:
+                st.info(msg)
 
         if st.button("Start Selected Nodes", key="start_nodes"):
             if not selected_nodes:
@@ -219,6 +518,7 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
                         routing_mode=node_routing_mode,
                         model_path=node_model_path,
                         cen_base=client_base_url,
+                        traffic_prob=float(node_traffic_prob),
                     )
                     if ok:
                         st.success(msg)
@@ -271,6 +571,69 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
                 )
             except ValueError:
                 st.error("Seed must be an integer or blank.")
+
+    st.subheader("Quick Scenario Generator")
+    st.caption("Create a JSON scenario quickly, then load it into mission controls.")
+    gen_col1, gen_col2, gen_col3 = st.columns(3)
+    with gen_col1:
+        gen_name = st.text_input("File name", value="generated_scenario.json", key="gen_name")
+        gen_sat_count = st.number_input("Satellites", min_value=2, max_value=64, value=5, step=1, key="gen_sat_count")
+        gen_planes = st.number_input("Planes", min_value=1, max_value=16, value=1, step=1, key="gen_planes")
+    with gen_col2:
+        gen_duration = st.number_input("Duration (s)", min_value=60, max_value=86400, value=3600, step=60, key="gen_duration")
+        gen_step = st.number_input("Step (s)", min_value=1, max_value=600, value=30, step=1, key="gen_step")
+        gen_inclination = st.number_input(
+            "Inclination (deg)",
+            min_value=0.0,
+            max_value=180.0,
+            value=53.0,
+            step=1.0,
+            key="gen_inclination",
+        )
+    with gen_col3:
+        gen_altitude = st.number_input(
+            "Altitude (km)",
+            min_value=100.0,
+            max_value=36000.0,
+            value=550.0,
+            step=10.0,
+            key="gen_altitude",
+        )
+        gen_cutoff = st.number_input(
+            "Contact cutoff (km)",
+            min_value=100.0,
+            max_value=100000.0,
+            value=1500.0,
+            step=100.0,
+            key="gen_cutoff",
+        )
+        gen_auto_load = st.checkbox("Auto-load after generate", value=True, key="gen_auto_load")
+
+    if st.button("Generate Scenario JSON", key="mission_generate_scenario"):
+        file_name = gen_name.strip() or "generated_scenario.json"
+        if not file_name.endswith(".json"):
+            file_name = f"{file_name}.json"
+        payload = {
+            "name": file_name,
+            "sat_count": int(gen_sat_count),
+            "planes": int(gen_planes),
+            "inclination_deg": float(gen_inclination),
+            "duration_s": int(gen_duration),
+            "step_s": int(gen_step),
+            "altitude_km": float(gen_altitude),
+            "contact_cutoff_km": float(gen_cutoff),
+            "auto_load": bool(gen_auto_load),
+        }
+        gen_ok, gen_payload = client.mission_generate_scenario(payload)
+        if gen_ok:
+            generated_path = gen_payload.get("generated_path", file_name)
+            st.success(f"Scenario generated: {generated_path}")
+            if gen_auto_load:
+                st.success("Scenario auto-loaded into mission state.")
+            st.rerun()
+        else:
+            st.error("Scenario generation failed.")
+            st.json(gen_payload)
 
     st.subheader("Mission Telemetry and Stats")
     if not show_snapshots:
@@ -347,13 +710,21 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
             _render_response(mission_ok, mission_payload, "Mission status loaded.")
 
         if nodes_ok:
-            _render_dict_table("Nodes", nodes_payload, "node_id")
+            filtered_nodes = _filter_dict_by_node(
+                nodes_payload if isinstance(nodes_payload, dict) else {},
+                DISPLAY_NODE_IDS,
+            )
+            _render_dict_table("Nodes (Hardware Slots sat-01..sat-05)", filtered_nodes, "node_id")
         else:
             st.markdown("**Nodes**")
             _render_response(nodes_ok, nodes_payload, "Node snapshot loaded.")
 
         if telemetry_ok:
-            _render_dict_table("Telemetry", telemetry_payload, "node_id")
+            filtered_telemetry = _filter_dict_by_node(
+                telemetry_payload if isinstance(telemetry_payload, dict) else {},
+                DISPLAY_NODE_IDS,
+            )
+            _render_dict_table("Telemetry (Hardware Slots sat-01..sat-05)", filtered_telemetry, "node_id")
         else:
             st.markdown("**Telemetry**")
             _render_response(telemetry_ok, telemetry_payload, "Telemetry loaded.")
@@ -364,11 +735,14 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
             per_node = stats_payload.get("per_node", {}) if isinstance(stats_payload, dict) else {}
             flow_matrix = stats_payload.get("flow_matrix", []) if isinstance(stats_payload, dict) else []
             source_skew = stats_payload.get("source_skew", []) if isinstance(stats_payload, dict) else []
+            filtered_per_node = _filter_dict_by_node(per_node, DISPLAY_NODE_IDS)
+            filtered_flow_matrix = _filter_flow_matrix(flow_matrix, DISPLAY_NODE_IDS)
+            filtered_source_skew = _filter_source_skew(source_skew, DISPLAY_NODE_IDS)
 
             _render_key_value_table("Overall", overall)
-            _render_dict_table("Per Node", per_node, "node_id")
-            _render_rows_table("Flow Matrix", flow_matrix, limit=100)
-            _render_rows_table("Source Skew", source_skew, limit=100)
+            _render_dict_table("Per Node (sat-01..sat-05)", filtered_per_node, "node_id")
+            _render_rows_table("Flow Matrix (sat-01..sat-05)", filtered_flow_matrix, limit=100)
+            _render_rows_table("Source Skew (sat-01..sat-05)", filtered_source_skew, limit=100)
         else:
             _render_response(stats_ok, stats_payload, "Mission stats loaded.")
     else:
@@ -376,9 +750,10 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
 
     if live_mode:
         st.caption(
-            f"Live telemetry is ON. Click 'Refresh Mission Data' every ~{refresh_interval_s}s "
-            "to avoid rerun loops."
+            f"Live telemetry is ON. Auto-refreshing every ~{refresh_interval_s}s."
         )
+        time.sleep(float(refresh_interval_s))
+        st.rerun()
 
     st.subheader("Batch Jobs and Dataset Generation")
     col_job1, col_job2 = st.columns(2)
@@ -396,5 +771,82 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
                 st.success(msg)
             else:
                 st.warning(msg)
+
+    st.subheader("Packet Logging and Comparison")
+    st.caption("Capture packet-log snapshots and compare heuristic vs ML routing runs.")
+    run_col1, run_col2, run_col3 = st.columns(3)
+    with run_col1:
+        run_tag = st.text_input("Run tag", value="baseline", key="packet_run_tag")
+    with run_col2:
+        run_mode = st.selectbox(
+            "Run mode label",
+            options=["heuristic", "ml_shadow", "ml_live"],
+            index=["heuristic", "ml_shadow", "ml_live"].index(DEFAULT_NODE_ROUTING_MODE)
+            if DEFAULT_NODE_ROUTING_MODE in ["heuristic", "ml_shadow", "ml_live"]
+            else 0,
+            key="packet_run_mode",
+        )
+    with run_col3:
+        st.markdown(" ")
+        if st.button("Snapshot Current Packet Logs", key="snapshot_packet_logs"):
+            ok, msg = _snapshot_packet_run(run_tag, run_mode, selected_scenario)
+            if ok:
+                st.success(msg)
+            else:
+                st.warning(msg)
+
+    run_index = _load_run_index()
+    if not run_index.empty:
+        st.markdown("**Saved Runs**")
+        _safe_dataframe(run_index.sort_values("timestamp", ascending=False).head(20))
+
+        compare_options = run_index[["run_id", "run_tag", "routing_mode", "scenario", "run_dir"]].copy()
+        compare_options["label"] = compare_options.apply(
+            lambda r: f"{r['run_id']} | {r['routing_mode']} | {r['run_tag']} | {r['scenario']}",
+            axis=1,
+        )
+        labels = compare_options["label"].tolist()
+        comp_col1, comp_col2 = st.columns(2)
+        with comp_col1:
+            left_label = st.selectbox("Run A", options=labels, key="compare_run_a")
+        with comp_col2:
+            right_label = st.selectbox("Run B", options=labels, index=min(1, len(labels) - 1), key="compare_run_b")
+
+        if left_label and right_label:
+            left_row = compare_options.loc[compare_options["label"] == left_label].iloc[0]
+            right_row = compare_options.loc[compare_options["label"] == right_label].iloc[0]
+            left_per_node = _load_per_node_summary(str(left_row["run_dir"]))
+            right_per_node = _load_per_node_summary(str(right_row["run_dir"]))
+            left_overall = _overall_from_per_node(left_per_node)
+            right_overall = _overall_from_per_node(right_per_node)
+            compare_df = pd.DataFrame(
+                [
+                    {"metric": "deliveries", "run_a": left_overall["deliveries"], "run_b": right_overall["deliveries"]},
+                    {"metric": "drops", "run_a": left_overall["drops"], "run_b": right_overall["drops"]},
+                    {
+                        "metric": "delivery_rate",
+                        "run_a": left_overall["delivery_rate"],
+                        "run_b": right_overall["delivery_rate"],
+                    },
+                    {
+                        "metric": "avg_latency_s",
+                        "run_a": left_overall["avg_latency_s"],
+                        "run_b": right_overall["avg_latency_s"],
+                    },
+                    {"metric": "avg_hops", "run_a": left_overall["avg_hops"], "run_b": right_overall["avg_hops"]},
+                    {
+                        "metric": "ml_deliveries",
+                        "run_a": left_overall["ml_deliveries"],
+                        "run_b": right_overall["ml_deliveries"],
+                    },
+                ]
+            )
+            compare_df["delta_b_minus_a"] = pd.to_numeric(compare_df["run_b"], errors="coerce") - pd.to_numeric(
+                compare_df["run_a"], errors="coerce"
+            )
+            st.markdown("**Run Comparison (Overall)**")
+            _safe_dataframe(compare_df)
+    else:
+        st.info("No packet run snapshots yet. Capture one after running a mission.")
 
     st.caption(f"Emulator root: {EMULATOR_DIR}")

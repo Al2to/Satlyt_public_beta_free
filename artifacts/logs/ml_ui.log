@@ -2597,3 +2597,26 @@ WARNING:core.router:No path found in graph from sat-0972 to sat-0740
 INFO:core.router:Routing from sat-0691 to sat-0313 at tick 0
 WARNING:core.router:No direct group for (sat-0410, sat-0313), using graph fallback
 WARNING:core.router:No path found in graph from sat-0410 to sat-0313
+  Stopping...
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8502
+  Network URL: http://10.0.0.108:8502
+  External URL: http://73.15.20.214:8502
+
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Loaded episode 1: 20,000 rows
+INFO:core.data_loader:Loaded episode 2: 20,000 rows
+INFO:core.data_loader:Loaded episode 3: 20,000 rows
+INFO:core.data_loader:Loaded episode 4: 20,000 rows
+INFO:core.data_loader:Loaded episode 5: 20,000 rows
+INFO:core.data_loader:Loaded episode 6: 20,000 rows
+INFO:core.data_loader:Loaded episode 7: 20,000 rows
+INFO:core.data_loader:Loaded episode 8: 20,000 rows
+INFO:core.data_loader:Loaded episode 9: 20,000 rows
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+INFO:core.data_loader:Loaded episode 0: 20,000 rows
+  Stopping...

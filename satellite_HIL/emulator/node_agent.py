@@ -68,6 +68,11 @@ class NodeAgent:
         self.hal_mode = hal_mode
         self.hw = self._build_hw_adapter(use_hal, hal_mode)
         self.resource_mode = resource_mode if resource_mode in ("simulated", "real", "hybrid") else "hybrid"
+        try:
+            self.traffic_gen_prob = float(os.getenv("SAT_HIL_NODE_TRAFFIC_PROB", "0.1"))
+        except Exception:
+            self.traffic_gen_prob = 0.1
+        self.traffic_gen_prob = max(0.0, min(1.0, self.traffic_gen_prob))
         self.endpoint_kind = endpoint_kind if endpoint_kind in ("software", "hardware") else "software"
         self.endpoint_active = True
         self.pi_temp_c = None
@@ -293,7 +298,7 @@ class NodeAgent:
         await self.ws.send_str(json.dumps(telemetry))
 
         # (Optional) generate traffic occasionally
-        if random.random() < 0.1:
+        if random.random() < self.traffic_gen_prob:
             keys = list(self.vehicles.keys())
             if len(keys) >= 2 and self.node_id in keys:
                 possible = [k for k in keys if k != self.node_id]

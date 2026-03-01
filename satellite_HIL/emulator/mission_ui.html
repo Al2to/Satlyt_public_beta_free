@@ -65,15 +65,15 @@
       <h1>Mission Control</h1>
       <div class="sub">CEN server dashboard</div>
 
-      <div class="grid">
-        <div class="card">
+      <div class="grid" id="status-grid">
+        <div class="card" id="status-card">
           <div class="label">Status</div>
           <div class="value" id="running">-</div>
           <div class="row">
             <span class="pill" id="running-pill">-</span>
           </div>
         </div>
-        <div class="card">
+        <div class="card" id="tick-card">
           <div class="label">Tick Interval (s)</div>
           <div class="value" id="tick-interval">-</div>
           <div class="label" style="margin-top:8px;">Seed</div>
@@ -81,19 +81,19 @@
           <div class="label" style="margin-top:8px;">Routing Mode</div>
           <div class="value" id="current-routing-mode">-</div>
         </div>
-        <div class="card">
+        <div class="card" id="oef-card">
           <div class="label">OEF</div>
           <div class="value" id="oef-len">-</div>
           <div class="label" style="margin-top:8px;">Tick Index</div>
           <div class="value" id="tick-index">-</div>
         </div>
-        <div class="card">
+        <div class="card" id="leader-card">
           <div class="label">Leader</div>
           <div class="value" id="leader">-</div>
         </div>
       </div>
 
-      <div class="card" style="margin-top:16px;">
+      <div class="card" id="controls-card" style="margin-top:16px;">
         <div class="label">Controls</div>
         <div class="controls" style="margin-top:10px;">
           <button class="primary" onclick="cmd('start')">Start</button>
@@ -122,7 +122,7 @@
         </div>
       </div>
 
-      <div class="card" style="margin-top:16px;">
+      <div class="card" id="scenario-builder-card" style="margin-top:16px;">
         <div class="label">Scenario Builder</div>
         <div class="row" style="margin-top:12px;">
           <label class="label" for="gen-name">File Name</label>
@@ -153,17 +153,17 @@
         <div id="gen-msg" class="label" style="margin-top:10px;"></div>
       </div>
 
-      <div class="card" style="margin-top:16px;">
+      <div class="card" id="raw-status-card" style="margin-top:16px;">
         <div class="label">Raw Status</div>
         <pre id="raw">-</pre>
       </div>
 
-      <div class="card" style="margin-top:16px;">
+      <div class="card" id="handoff-card" style="margin-top:16px;">
         <div class="label">Node Handoff</div>
         <div id="handoff-table" style="margin-top:10px;"></div>
       </div>
 
-      <div class="card" style="margin-top:16px;">
+      <div class="card" id="stats-card" style="margin-top:16px;">
         <div class="label">Stats</div>
         <div id="stats-overall" class="row" style="margin-top:10px; gap:16px;"></div>
         <div id="stats-table" style="margin-top:12px;"></div>
@@ -173,12 +173,12 @@
         <div id="skew-table" style="margin-top:8px;"></div>
       </div>
 
-      <div class="card" style="margin-top:16px;">
+      <div class="card" id="orbit-card" style="margin-top:16px;">
         <div class="label">Orbit View (XY Projection)</div>
         <canvas id="orbit-canvas" width="920" height="420" style="width:100%; height:auto; border:1px solid #2a3340; border-radius:8px; margin-top:10px;"></canvas>
       </div>
 
-      <div class="card" style="margin-top:16px;">
+      <div class="card" id="slm-card" style="margin-top:16px;">
         <div class="label">SLM Jobs</div>
         <div class="row" style="margin-top:12px;">
           <input id="slm-src" type="text" value="sat-01" placeholder="Source node" />
@@ -192,10 +192,33 @@
         <pre id="slm-job-detail">-</pre>
       </div>
 
-      <div class="footer">Auto-refreshes every 1s. Base URL: same host as this page.</div>
+      <div class="footer" id="footer-text">Auto-refreshes every 1s. Base URL: same host as this page.</div>
     </div>
 
     <script>
+      const queryParams = new URLSearchParams(window.location.search);
+      const uiMode = queryParams.get("mode") || "full";
+
+      function hideById(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      }
+
+      function applyMode() {
+        if (uiMode !== "addons") return;
+        hideById("status-grid");
+        hideById("controls-card");
+        hideById("scenario-builder-card");
+        hideById("raw-status-card");
+        hideById("handoff-card");
+        hideById("stats-card");
+        hideById("slm-card");
+        const footer = document.getElementById("footer-text");
+        if (footer) {
+          footer.textContent = "Add-ons mode: Orbit visualization only.";
+        }
+      }
+
       async function fetchStatus() {
         const r = await fetch("/mission/status");
         const data = await r.json();
@@ -631,14 +654,20 @@
         drawOrbitView(data);
       }
 
-      fetchStatus();
-      setInterval(fetchStatus, 1000);
-      fetchStats();
-      setInterval(fetchStats, 1000);
-      fetchSlmJobs();
-      setInterval(fetchSlmJobs, 2000);
-      fetchOrbits();
-      setInterval(fetchOrbits, 1000);
+      applyMode();
+      if (uiMode === "addons") {
+        fetchOrbits();
+        setInterval(fetchOrbits, 1000);
+      } else {
+        fetchStatus();
+        setInterval(fetchStatus, 1000);
+        fetchStats();
+        setInterval(fetchStats, 1000);
+        fetchSlmJobs();
+        setInterval(fetchSlmJobs, 2000);
+        fetchOrbits();
+        setInterval(fetchOrbits, 1000);
+      }
     </script>
   </body>
 </html>

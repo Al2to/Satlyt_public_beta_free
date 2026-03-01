@@ -17,13 +17,15 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
-from core.config import DEFAULT_CEN_BASE_URL
+from core.config import DEFAULT_CEN_BASE_URL, EMULATOR_SCENARIO_PATH
+from core.emulator_manager import get_process_manager
 from core.mission_ui import render_mission_operations_tab
 
 
 REPO_ROOT = Path(__file__).resolve().parent
 ML_UI_APP_PATH = REPO_ROOT / "app_improved.py"
 ML_UI_PORT = 8502
+DEFAULT_AUTOSTART_SCENARIO = "empty_scenario.json"
 
 
 def _ml_ui_proc():
@@ -89,6 +91,25 @@ def _stop_ml_ui() -> tuple[bool, str]:
     return True, "Stopped ML UI."
 
 
+def _default_cen_scenario() -> str:
+    scenario_path = REPO_ROOT / "satellite_HIL" / "emulator" / DEFAULT_AUTOSTART_SCENARIO
+    if scenario_path.exists():
+        return DEFAULT_AUTOSTART_SCENARIO
+    return EMULATOR_SCENARIO_PATH
+
+
+def _auto_start_cen_once() -> None:
+    if st.session_state.get("cen_autostart_attempted", False):
+        return
+    st.session_state["cen_autostart_attempted"] = True
+
+    process_mgr = get_process_manager()
+    scenario = _default_cen_scenario()
+    ok, msg = process_mgr.start_cen(scenario_path=scenario)
+    label = "success" if ok else "info"
+    st.session_state["cen_autostart_status"] = (label, f"{msg} | scenario: {scenario}")
+
+
 st.set_page_config(
     page_title="Satlyt HIL Launcher",
     page_icon="SAT",
@@ -98,23 +119,42 @@ st.set_page_config(
 
 st.title("Satlyt HIL Launcher")
 st.caption("Stable control surface for running CEN, nodes, and mission dashboards from Streamlit.")
+_auto_start_cen_once()
 
-tab_controls, tab_emulator_ui, tab_ml_ui = st.tabs(
-    ["Mission Controls", "Original Emulator UI", "ML Routing UI (Original)"]
+status = st.session_state.get("cen_autostart_status")
+if status:
+    level, message = status
+    if level == "success":
+        st.success(f"Auto-start CEN: {message}")
+    else:
+        st.info(f"Auto-start CEN: {message}")
+
+tab_ops, tab_ml_ui = st.tabs(
+    ["Unified Mission Ops", "ML Routing UI (Original)"]
 )
 
-with tab_controls:
+with tab_ops:
+    base_url = st.text_input("Mission UI Base URL", value=DEFAULT_CEN_BASE_URL)
+    mission_url = f"{base_url.rstrip('/')}/mission/ui"
+    mission_addons_url = f"{mission_url}?mode=addons"
+    st.markdown(f"Original Mission UI URL: `{mission_url}`")
+    st.markdown(f"[Open Original Mission UI in a new tab]({mission_url})")
+    st.markdown(f"[Open Original Add-ons View in a new tab]({mission_addons_url})")
+    st.caption("Merged mode: Streamlit is the control plane; original UI is embedded in add-ons mode.")
+
     try:
-        render_mission_operations_tab(show_snapshots=False)
+        render_mission_operations_tab(show_snapshots=True)
     except Exception:
         st.error("Mission controls crashed.")
         st.code(traceback.format_exc())
 
-with tab_emulator_ui:
-    base_url = st.text_input("Mission UI Base URL", value=DEFAULT_CEN_BASE_URL)
-    mission_url = f"{base_url.rstrip('/')}/mission/ui"
-    st.markdown(f"Embedded source: `{mission_url}`")
-    components.iframe(mission_url, height=980, scrolling=True)
+    st.markdown("---")
+    st.subheader("Original Orbit Visualization")
+    st.caption("Embedded original orbit canvas only (control/status panels are hidden for consistency).")
+    components.iframe(mission_addons_url, height=560, scrolling=True)
+
+    with st.expander("Show full original mission UI (debug/compatibility)", expanded=False):
+        components.iframe(mission_url, height=980, scrolling=True)
 
 with tab_ml_ui:
     st.caption("Runs `app_improved.py` (original ML routing UI) on a separate local port and embeds it here.")

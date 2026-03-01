@@ -151,6 +151,7 @@ async def load_oef(request):
 @routes.get('/mission/status')
 async def mission_status(request):
     handoff = _handoff_snapshot()
+    last_tick = state.last_tick or {}
     return web.json_response({
         "running": state.running,
         "tick_interval_s": state.tick_interval_s,
@@ -158,7 +159,7 @@ async def mission_status(request):
         "current_routing_mode": state.current_routing_mode,
         "tick_index": state.tick_index,
         "oef_len": len(state.oef),
-        "last_tick_time": getattr(state, "last_tick", {}).get("timestamp", None),
+        "last_tick_time": last_tick.get("timestamp", None),
         "current_leader": state.current_leader,
         "handoff": handoff,
         "active_node_owners": {k: v.get("active_kind") for k, v in handoff.items()},
@@ -323,10 +324,11 @@ async def root(request):
 @routes.get('/status')
 async def status(request):
     handoff = _handoff_snapshot()
+    last_tick = state.last_tick or {}
     return web.json_response({
         "current_leader": state.current_leader,
         "num_nodes": len(state.node_ws),
-        "last_tick_time": getattr(state, "last_tick", {}).get("timestamp", None),
+        "last_tick_time": last_tick.get("timestamp", None),
         "known_nodes": list(state.node_ws.keys()),
         "handoff": handoff,
     })
