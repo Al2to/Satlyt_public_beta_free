@@ -1,0 +1,15 @@
+{
+  "template_name": "high_density_contacts",
+  "description": "Higher satellite count and larger contact radius to produce dense contact windows.",
+  "output_name": "pack_high_density_contacts.json",
+  "generator": {
+    "sat_count": 12,
+    "duration_s": 2400,
+    "step_s": 20,
+    "altitude_km": 550.0,
+    "contact_cutoff_km": 2600.0,
+    "planes": 4,
+    "inclination_deg": 60.0
+  }
+}
+

@@ -195,6 +195,94 @@ class EmulatorProcessManager:
         log_path = EMULATOR_DIR / "logs" / "generate_dataset_offline.log"
         return self._start("job:offline_dataset", "generate_dataset_offline.py", cmd, EMULATOR_DIR, log_path)
 
+    def start_benchmark(
+        self,
+        profile: str = "demo",
+        run_seconds: int = 120,
+        repeats: int = 1,
+        scenarios: Optional[list[str]] = None,
+        modes: Optional[list[str]] = None,
+        auto_port: bool = True,
+        fault_plan_path: str = "",
+        allow_under_min_repeats: bool = False,
+        allow_incomplete_matrix: bool = False,
+    ) -> Tuple[bool, str]:
+        script = EMULATOR_DIR / "benchmark_matrix.py"
+        if not script.exists():
+            return False, f"Benchmark script not found: {script}"
+        cmd = [
+            sys.executable,
+            str(script.name),
+            "--profile",
+            profile,
+            "--run-seconds",
+            str(int(run_seconds)),
+            "--repeats",
+            str(int(repeats)),
+        ]
+        if auto_port:
+            cmd.append("--auto-port")
+        if allow_under_min_repeats:
+            cmd.append("--allow-under-min-repeats")
+        if allow_incomplete_matrix:
+            cmd.append("--allow-incomplete-matrix")
+        if scenarios:
+            clean = [s.strip() for s in scenarios if s and s.strip()]
+            if clean:
+                cmd.extend(["--scenarios", ",".join(clean)])
+        if modes:
+            clean_modes = [m.strip() for m in modes if m and m.strip()]
+            if clean_modes:
+                cmd.extend(["--modes", ",".join(clean_modes)])
+        if fault_plan_path and fault_plan_path.strip():
+            cmd.extend(["--fault-plan-path", fault_plan_path.strip()])
+        log_path = EMULATOR_DIR / "logs" / "benchmark_matrix.log"
+        return self._start("job:benchmark", "benchmark_matrix.py", cmd, EMULATOR_DIR, log_path)
+
+    def start_minimum_matrix(self) -> Tuple[bool, str]:
+        script = EMULATOR_DIR / "run_minimum_matrix.py"
+        if not script.exists():
+            return False, f"Minimum-matrix script not found: {script}"
+        cmd = [sys.executable, str(script.name)]
+        log_path = EMULATOR_DIR / "logs" / "run_minimum_matrix.log"
+        return self._start("job:min_matrix", "run_minimum_matrix.py", cmd, EMULATOR_DIR, log_path)
+
+    def start_reproduce_run(
+        self,
+        manifest_path: str,
+        port: int = DEFAULT_CEN_PORT,
+        auto_port: bool = True,
+    ) -> Tuple[bool, str]:
+        script = EMULATOR_DIR / "reproduce_run.py"
+        if not script.exists():
+            return False, f"Reproduce script not found: {script}"
+        manifest = Path(manifest_path)
+        if not manifest.is_absolute():
+            manifest = (EMULATOR_DIR / manifest).resolve()
+        if not manifest.exists():
+            return False, f"Manifest not found: {manifest}"
+        cmd = [
+            sys.executable,
+            str(script.name),
+            "--manifest",
+            str(manifest),
+            "--port",
+            str(int(port)),
+        ]
+        if auto_port:
+            cmd.append("--auto-port")
+        log_path = EMULATOR_DIR / "logs" / "reproduce_run.log"
+        return self._start("job:reproduce", "reproduce_run.py", cmd, EMULATOR_DIR, log_path)
+
+    def start_generate_scenario_pack(self) -> Tuple[bool, str]:
+        script = EMULATOR_DIR / "generate_scenario_pack.py"
+        if not script.exists():
+            return False, f"Scenario pack generator script not found: {script}"
+        out_dir = EMULATOR_DIR / "generated_scenarios"
+        cmd = [sys.executable, str(script.name), "--out-dir", str(out_dir)]
+        log_path = EMULATOR_DIR / "logs" / "generate_scenario_pack.log"
+        return self._start("job:scenario_pack", "generate_scenario_pack.py", cmd, EMULATOR_DIR, log_path)
+
     def process_rows(self) -> list[dict[str, Any]]:
         self._cleanup_dead()
         rows: list[dict[str, Any]] = []

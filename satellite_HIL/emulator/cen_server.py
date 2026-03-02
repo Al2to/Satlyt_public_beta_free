@@ -35,6 +35,8 @@ managed_scale_soft_nodes = {}
 managed_soft_port = 8000
 managed_soft_leader = "sat-01"
 managed_soft_routing_mode = "heuristic"
+traffic_prob_global = None
+loss_burst_multiplier = 1.0
 
 
 def _pick_active_session(node_id):
@@ -157,9 +159,12 @@ async def mission_status(request):
         "tick_interval_s": state.tick_interval_s,
         "current_seed": state.current_seed,
         "current_routing_mode": state.current_routing_mode,
+        "traffic_prob_global": traffic_prob_global,
+        "loss_burst_multiplier": loss_burst_multiplier,
         "tick_index": state.tick_index,
         "oef_len": len(state.oef),
         "last_tick_time": last_tick.get("timestamp", None),
+        "last_tick_server_time": last_tick.get("server_time", None),
         "current_leader": state.current_leader,
         "handoff": handoff,
         "active_node_owners": {k: v.get("active_kind") for k, v in handoff.items()},
@@ -200,6 +205,7 @@ async def mission_reset(request):
 
 @routes.post('/mission/config')
 async def mission_config(request):
+    global traffic_prob_global, loss_burst_multiplier
     data = await request.json()
     if "tick_interval_s" in data:
         try:
@@ -239,11 +245,56 @@ async def mission_config(request):
                 await ws.send_str(msg)
             except Exception:
                 pass
+    if "traffic_prob" in data:
+        try:
+            traffic_prob_global = max(0.0, min(1.0, float(data["traffic_prob"])))
+            target_node = data.get("traffic_target_node")
+            msg = json.dumps(
+                {
+                    "type": "traffic_prob_update",
+                    "traffic_prob": traffic_prob_global,
+                    "target_node": target_node,
+                }
+            )
+            for ws in list(state.subscribers):
+                try:
+                    await ws.send_str(msg)
+                except Exception:
+                    pass
+        except Exception as e:
+            return web.json_response({"status": "error", "reason": f"invalid traffic_prob: {e}"}, status=400)
+    if "heartbeat_interval_s" in data:
+        try:
+            hb_interval = float(data["heartbeat_interval_s"])
+            if hb_interval <= 0:
+                raise ValueError("heartbeat_interval_s must be > 0")
+            target_node = data.get("heartbeat_target_node")
+            msg = json.dumps(
+                {
+                    "type": "heartbeat_interval_update",
+                    "heartbeat_interval_s": hb_interval,
+                    "target_node": target_node,
+                }
+            )
+            for ws in list(state.subscribers):
+                try:
+                    await ws.send_str(msg)
+                except Exception:
+                    pass
+        except Exception as e:
+            return web.json_response({"status": "error", "reason": f"invalid heartbeat_interval_s: {e}"}, status=400)
+    if "loss_burst_multiplier" in data:
+        try:
+            loss_burst_multiplier = max(0.0, float(data["loss_burst_multiplier"]))
+        except Exception as e:
+            return web.json_response({"status": "error", "reason": f"invalid loss_burst_multiplier: {e}"}, status=400)
     return web.json_response({
         "status": "ok",
         "tick_interval_s": state.tick_interval_s,
         "current_seed": state.current_seed,
         "current_routing_mode": state.current_routing_mode,
+        "traffic_prob_global": traffic_prob_global,
+        "loss_burst_multiplier": loss_burst_multiplier,
     })
 
 @routes.post('/mission/load_scenario')
@@ -329,6 +380,7 @@ async def status(request):
         "current_leader": state.current_leader,
         "num_nodes": len(state.node_ws),
         "last_tick_time": last_tick.get("timestamp", None),
+        "last_tick_server_time": last_tick.get("server_time", None),
         "known_nodes": list(state.node_ws.keys()),
         "handoff": handoff,
     })
@@ -1036,6 +1088,7 @@ async def send_packet_handler(request):
     #loss_pct = contact.get('loss_pct', 0.0)
 
     base_delay, jitter, loss_prob = contact_to_netparams(contact)
+    loss_prob = max(0.0, min(1.0, float(loss_prob) * float(loss_burst_multiplier)))
     delay = max(0.0, base_delay + random.uniform(-jitter, jitter))
     will_drop = (random.random() < loss_prob)
 

@@ -32,9 +32,10 @@ class MockHardwareAdapter:
     Placeholder for a future Raspberry Pi/robotic platform interface.
     Safe default: no-op unless explicitly enabled via CLI flag.
     """
-    def __init__(self, node_id):
+    def __init__(self, node_id, mode="stop"):
         self.node_id = node_id
         self.enabled = False
+        self.mode = mode
 
     def on_tick(self, tick):
         return
@@ -59,6 +60,11 @@ class NodeAgent:
     ):
         self.node_id = node_id
         self.start_as_leader = start_as_leader
+        self.safe_fallback_active = False
+        self.safe_fallback_reason = ""
+        self.safe_fallback_events: list[dict] = []
+        self.model_state = "disabled"
+        self.model_reason = ""
         self.buffer = PacketBuffer()
         self.routing = RoutingService()
         self.contacts = {}  # latest contacts info
@@ -73,6 +79,7 @@ class NodeAgent:
         except Exception:
             self.traffic_gen_prob = 0.1
         self.traffic_gen_prob = max(0.0, min(1.0, self.traffic_gen_prob))
+        self.heartbeat_interval_s = 5.0
         self.endpoint_kind = endpoint_kind if endpoint_kind in ("software", "hardware") else "software"
         self.endpoint_active = True
         self.pi_temp_c = None
@@ -90,7 +97,18 @@ class NodeAgent:
                 print(f"[{self.node_id}] ML model disabled: {self.ml_model.reason}")
                 if routing_mode == "ml_live":
                     print(f"[{self.node_id}] Falling back to heuristic routing.")
-                    self.routing_mode = "heuristic"
+                    self._activate_safe_fallback(
+                        reason=f"ml_load_failed:{self.ml_model.reason}",
+                        force_heuristic=True,
+                    )
+                self.model_state = "load_failed"
+                self.model_reason = str(self.ml_model.reason or "unknown")
+            else:
+                self.model_state = "enabled"
+                self.model_reason = ""
+        else:
+            self.model_state = "disabled"
+            self.model_reason = "heuristic_mode"
         # --- Resource simulation fields ---
         self.cpu_capacity = 1.0   # normalized (1.0 = baseline)
         self.ram_capacity = 8.0   # GB
@@ -158,7 +176,29 @@ class NodeAgent:
                 return FreenoveHardwareAdapter(self.node_id, mode=hal_mode)
             except Exception as e:
                 print(f"[{self.node_id}] Freenove HAL init failed, using mock HAL: {e}")
-        return MockHardwareAdapter(self.node_id)
+                self._activate_safe_fallback(
+                    reason=f"hal_init_failed:{e}",
+                    force_hal_stop=True,
+                )
+                return MockHardwareAdapter(self.node_id, mode="stop")
+        self._activate_safe_fallback(
+            reason="hal_unavailable:missing_freenove_adapter",
+            force_hal_stop=True,
+        )
+        return MockHardwareAdapter(self.node_id, mode="stop")
+
+    def _activate_safe_fallback(self, reason, force_heuristic=False, force_hal_stop=False):
+        reason_text = str(reason or "unknown")
+        self.safe_fallback_active = True
+        self.safe_fallback_reason = reason_text
+        self.safe_fallback_events.append({"ts": time.time(), "reason": reason_text})
+        if len(self.safe_fallback_events) > 20:
+            self.safe_fallback_events = self.safe_fallback_events[-20:]
+        if force_heuristic and self.routing_mode != "heuristic":
+            self.routing_mode = "heuristic"
+        if force_hal_stop:
+            self.hal_mode = "stop"
+        print(f"[{self.node_id}] SAFE FALLBACK activated: {reason_text}")
 
     def set_routing_mode(self, mode):
         mode = str(mode).strip()
@@ -168,8 +208,15 @@ class NodeAgent:
             ok = self.ml_model.load(self.model_path)
             if not ok:
                 print(f"[{self.node_id}] ML load failed for mode={mode}: {self.ml_model.reason}")
-                self.routing_mode = "heuristic"
+                self._activate_safe_fallback(
+                    reason=f"ml_runtime_load_failed:{self.ml_model.reason}",
+                    force_heuristic=True,
+                )
+                self.model_state = "load_failed"
+                self.model_reason = str(self.ml_model.reason or "unknown")
                 return
+            self.model_state = "enabled"
+            self.model_reason = ""
         self.routing_mode = mode
         print(f"[{self.node_id}] Routing mode set to {self.routing_mode}")
 
@@ -231,8 +278,14 @@ class NodeAgent:
         while True:
             await session.post(f"{CEN_BASE}/heartbeat", json={"node_id": self.node_id})
             if self.hw:
-                self.hw.check_timeout()
-            await asyncio.sleep(5.0)
+                try:
+                    self.hw.check_timeout()
+                except Exception as exc:
+                    self._activate_safe_fallback(
+                        reason=f"hal_check_timeout_failed:{exc}",
+                        force_hal_stop=True,
+                    )
+            await asyncio.sleep(max(0.2, float(self.heartbeat_interval_s)))
 
     async def handle_tick(self, tick):
         timestamp = tick.get('timestamp', '?')
@@ -242,7 +295,13 @@ class NodeAgent:
             # Standby endpoint for this satellite ID (e.g., software while Pi is active).
             return
         if self.hw:
-            self.hw.on_tick(tick)
+            try:
+                self.hw.on_tick(tick)
+            except Exception as exc:
+                self._activate_safe_fallback(
+                    reason=f"hal_tick_failed:{exc}",
+                    force_hal_stop=True,
+                )
         self.vehicles = {v['id']: v for v in tick.get('vehicles', [])}
         self.contacts = tick.get('contacts', [])
 
@@ -282,6 +341,12 @@ class NodeAgent:
             "hal_mode": self.hal_mode if self.use_hal else "none",
             "resource_mode": self.resource_mode,
             "pi_temp_c": self.pi_temp_c,
+            "model_state": self.model_state,
+            "model_reason": self.model_reason,
+            "effective_routing_mode": self.routing_mode,
+            "safe_fallback_active": self.safe_fallback_active,
+            "safe_fallback_reason": self.safe_fallback_reason,
+            "heartbeat_interval_s": self.heartbeat_interval_s,
             "delivered_count": self.delivered_count,
             "drop_count": self.drop_count,
             "avg_delivery_latency_s": (
@@ -307,7 +372,7 @@ class NodeAgent:
                     pkt = self.make_packet(dest, f"ping at {timestamp}")
                     # queue overflow drop
                     if len(self.buffer.queue) >= self.queue_limit:
-                        self.logger.log_drop(pkt, self.node_id, "queue_overflow")
+                        self.logger.log_drop(pkt, reason="queue_overflow", ts=time.time(), used_ml=bool(pkt.get("used_ml", False)))
                         self._record_drop("queue_overflow")
                     else:
                         self.buffer.store(pkt)
@@ -331,7 +396,7 @@ class NodeAgent:
             if "ttl" in pkt:
                 pkt["ttl"] -= 1
                 if pkt["ttl"] <= 0:
-                    self.logger.log_drop(pkt, self.node_id, "ttl_expired")
+                    self.logger.log_drop(pkt, reason="ttl_expired", ts=time.time(), used_ml=bool(pkt.get("used_ml", False)))
                     self._record_drop("ttl_expired")
                     self.buffer.remove(pkt["id"])
                     self.packets_processed_last_tick += 1
@@ -347,7 +412,7 @@ class NodeAgent:
                 src_kind = "leader_table"
                 if next_hop is None:
                     # no route from leader's table
-                    self.logger.log_drop(pkt, self.node_id, "no_route")
+                    self.logger.log_drop(pkt, reason="no_route", ts=time.time(), used_ml=bool(pkt.get("used_ml", False)))
                     self._record_drop("no_route")
                     self.buffer.remove(pkt["id"])
                     self.packets_processed_last_tick += 1
@@ -376,6 +441,9 @@ class NodeAgent:
 
             for c in self.contacts:
                 if self.node_id not in (c.get('a'), c.get('b')):
+                    continue
+                # ML candidates must be currently usable links.
+                if not c.get("up", False):
                     continue
 
                 neighbor = c['b'] if c['a'] == self.node_id else c['a']
@@ -479,7 +547,7 @@ class NodeAgent:
                 for c in self.contacts
             )
             if not has_link:
-                self.logger.log_drop(pkt, self.node_id, "link_down")
+                self.logger.log_drop(pkt, reason="link_down", ts=time.time(), used_ml=bool(pkt.get("used_ml", False)))
                 self._record_drop("link_down")
                 self.buffer.remove(pkt["id"])
                 self.packets_processed_last_tick += 1
@@ -775,6 +843,24 @@ class NodeAgent:
                                 self.apply_seed(data.get("seed"))
                             elif data.get("type") == "routing_mode_update":
                                 self.set_routing_mode(data.get("routing_mode"))
+                            elif data.get("type") == "traffic_prob_update":
+                                target = data.get("target_node")
+                                if target is None or str(target) == self.node_id:
+                                    try:
+                                        self.traffic_gen_prob = max(
+                                            0.0, min(1.0, float(data.get("traffic_prob", self.traffic_gen_prob)))
+                                        )
+                                    except Exception:
+                                        pass
+                            elif data.get("type") == "heartbeat_interval_update":
+                                target = data.get("target_node")
+                                if target is None or str(target) == self.node_id:
+                                    try:
+                                        self.heartbeat_interval_s = max(
+                                            0.2, float(data.get("heartbeat_interval_s", self.heartbeat_interval_s))
+                                        )
+                                    except Exception:
+                                        pass
 
                             else:
                                 if isinstance(data, dict) and ("vehicles" in data or "contacts" in data):

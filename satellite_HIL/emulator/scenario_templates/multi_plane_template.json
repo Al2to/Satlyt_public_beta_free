@@ -1,0 +1,15 @@
+{
+  "template_name": "multi_plane",
+  "description": "Satellites split across multiple orbital planes.",
+  "output_name": "pack_multi_plane.json",
+  "generator": {
+    "sat_count": 8,
+    "duration_s": 3600,
+    "step_s": 30,
+    "altitude_km": 550.0,
+    "contact_cutoff_km": 1500.0,
+    "planes": 3,
+    "inclination_deg": 70.0
+  }
+}
+

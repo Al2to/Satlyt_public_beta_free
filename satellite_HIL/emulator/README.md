@@ -1,5 +1,7 @@
 # Satellite HIL Emulator
 Emulates a constellation of satellites exchanging packets over time-varying links. A central emulator (CEN) streams "truth" data from an Orbital Ephemeris File (OEF), node agents react to it, forward packets, and log routing/ML data for analysis.
+
+Quick command reference: `../../LAUNCH_OPTIONS.md`
 ## What's Here
 - `cen_server.py` - aiohttp server that streams OEF ticks over WebSocket, accepts REST heartbeats/telemetry, and relays packets between nodes with delay/loss models.
 - `node_agent.py` - per-satellite process: consumes truth ticks, buffers/forwards packets, elects a leader, pushes telemetry, and logs routing decisions.
@@ -67,6 +69,30 @@ Open `http://127.0.0.1:8000/mission/ui`.
   - `MODEL_PATH`: model file for ML modes
 - Run: `python run_and_collect.py`
 - Requires `requests` (for `/load_oef`) and `pandas` (for merging).
+## Checklist Automation Scripts
+These scripts are intended to directly support checklist execution (non-SLM).
+
+- `start_cen.py` - one-command CEN startup with profile + preflight checks.
+  - `python start_cen.py --profile demo`
+  - `python start_cen.py --scenario generated_scenario2.json`
+- `start_node.py` - one-command node startup with profile + preflight checks.
+  - `python start_node.py --id sat-01 --leader --profile demo`
+  - `python start_node.py --id sat-01 --use-hal --endpoint-kind hardware --profile pi-safe`
+  - supports single-source config via `node_launch_config.json` or `.env`:
+    - `python start_node.py --config-source auto`
+    - `python start_node.py --config-source json --config node_launch_config.json`
+    - `python start_node.py --config-source env --env-file .env`
+- `benchmark_matrix.py` - one-click matrix benchmark (`heuristic` vs `ml_shadow` vs `ml_live`) across default scenarios with run manifests and comparison report.
+  - `python benchmark_matrix.py --profile demo --run-seconds 120 --repeats 2`
+  - optional: `--scenarios contacts_5sat_sameplane_1500km.json,contacts_5sat_intermittent_1500km.json`
+
+Profiles are defined in `run_profiles.json` (`demo`, `stress`, `long-run`, `pi-safe`).
+
+Benchmark outputs:
+- Raw run rows: `logs/benchmarks/benchmark_<ts>/runs_raw.csv`
+- Comparison report: `logs/benchmarks/benchmark_<ts>/comparison_report.csv`
+- Per-run manifest + archived packet logs: `logs/benchmarks/benchmark_<ts>/<run_id>/`
+- Registry (all runs): `logs/benchmarks/run_registry.csv`
 ## Changing Satellite Formations (poliastro)
 You can generate new OEF/contact files with different counts, altitudes, inclinations, and RAAN spacing using the scripts in `poliastro/`. Extra deps: `pip install poliastro astropy numpy`.
 ### Fast path: tweak the 5-sat generator

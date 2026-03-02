@@ -211,6 +211,24 @@ def _filter_source_skew(rows: list[dict[str, Any]], allowed_nodes: list[str]) ->
     return [row for row in rows if row.get("src") in allowed]
 
 
+def _parse_age_seconds(iso_value: Any) -> Optional[float]:
+    if not iso_value:
+        return None
+    text = str(iso_value).strip()
+    if not text:
+        return None
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except Exception:
+        return None
+    now = datetime.now(dt.tzinfo) if dt.tzinfo else datetime.now()
+    try:
+        age = (now - dt).total_seconds()
+        return max(0.0, float(age))
+    except Exception:
+        return None
+
+
 def _packet_runs_dir() -> Path:
     return EMULATOR_DIR / "logs" / PACKET_RUNS_DIRNAME
 
@@ -367,6 +385,41 @@ def _load_run_index() -> pd.DataFrame:
 
 def _load_per_node_summary(run_dir: str) -> pd.DataFrame:
     return _read_csv_safe(Path(run_dir) / "per_node_summary.csv")
+
+
+def _latest_benchmark_dir() -> Optional[Path]:
+    root = EMULATOR_DIR / "logs" / "benchmarks"
+    if not root.exists():
+        return None
+    candidates = [p for p in root.glob("benchmark_*") if p.is_dir()]
+    if not candidates:
+        return None
+    return max(candidates, key=lambda p: p.stat().st_mtime)
+
+
+def _latest_benchmark_report() -> pd.DataFrame:
+    run_dir = _latest_benchmark_dir()
+    if run_dir is None:
+        return pd.DataFrame()
+    report = run_dir / "comparison_report.csv"
+    return _read_csv_safe(report)
+
+
+def _latest_benchmark_raw() -> pd.DataFrame:
+    run_dir = _latest_benchmark_dir()
+    if run_dir is None:
+        return pd.DataFrame()
+    raw = run_dir / "runs_raw.csv"
+    return _read_csv_safe(raw)
+
+
+def _recent_manifest_paths(limit: int = 100) -> list[Path]:
+    root = EMULATOR_DIR / "logs" / "benchmarks"
+    if not root.exists():
+        return []
+    manifests = [p for p in root.glob("benchmark_*/*/manifest.json") if p.is_file()]
+    manifests = sorted(manifests, key=lambda p: p.stat().st_mtime, reverse=True)
+    return manifests[:limit]
 
 
 def render_mission_operations_tab(show_snapshots: bool = True) -> None:
@@ -729,6 +782,36 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
             st.markdown("**Telemetry**")
             _render_response(telemetry_ok, telemetry_payload, "Telemetry loaded.")
 
+        st.markdown("**Runtime Health (sat-01..sat-05)**")
+        health_rows: list[dict[str, Any]] = []
+        nodes_map = nodes_payload if isinstance(nodes_payload, dict) else {}
+        telem_map = telemetry_payload if isinstance(telemetry_payload, dict) else {}
+        mission_map = mission_payload if isinstance(mission_payload, dict) else {}
+        tick_age_s = _parse_age_seconds(mission_map.get("last_tick_server_time"))
+        for node_id in DISPLAY_NODE_IDS:
+            node_info = nodes_map.get(node_id, {}) if isinstance(nodes_map.get(node_id), dict) else {}
+            telem = telem_map.get(node_id, {}) if isinstance(telem_map.get(node_id), dict) else {}
+            hb_age_s = _parse_age_seconds(node_info.get("last_heartbeat"))
+            hb_ok = (hb_age_s is not None) and (hb_age_s <= 15.0)
+            health_rows.append(
+                {
+                    "node_id": node_id,
+                    "connected": node_id in (mission_map.get("active_node_owners", {}) or {}),
+                    "heartbeat_ok": hb_ok,
+                    "heartbeat_age_s": round(hb_age_s, 2) if hb_age_s is not None else None,
+                    "last_tick_age_s": round(tick_age_s, 2) if tick_age_s is not None else None,
+                    "hal_state": (
+                        f"{telem.get('hal_mode', 'none')} ({'on' if bool(telem.get('hal_enabled', False)) else 'off'})"
+                    ),
+                    "model_state": telem.get("model_state"),
+                    "routing_mode": telem.get("effective_routing_mode"),
+                    "safe_fallback": bool(telem.get("safe_fallback_active", False)),
+                    "fallback_reason": telem.get("safe_fallback_reason"),
+                    "health": telem.get("health"),
+                }
+            )
+        _safe_dataframe(_to_arrow_safe_df(health_rows))
+
         st.markdown("**Mission Stats**")
         if stats_ok:
             overall = stats_payload.get("overall", {}) if isinstance(stats_payload, dict) else {}
@@ -771,6 +854,143 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
                 st.success(msg)
             else:
                 st.warning(msg)
+
+    st.subheader("Benchmark Automation")
+    st.caption("Run scenario x routing-mode benchmark matrix and view reports directly from UI.")
+    bench_col1, bench_col2, bench_col3, bench_col4 = st.columns(4)
+    with bench_col1:
+        bench_profile = st.selectbox(
+            "Benchmark profile",
+            options=["demo", "stress", "long-run", "pi-safe"],
+            index=0,
+            key="bench_profile",
+        )
+        bench_repeats = st.number_input("Repeats", min_value=1, max_value=20, value=1, step=1, key="bench_repeats")
+    with bench_col2:
+        bench_run_seconds = st.number_input(
+            "Run seconds per case",
+            min_value=10,
+            max_value=7200,
+            value=120,
+            step=10,
+            key="bench_run_seconds",
+        )
+        bench_scenarios = st.multiselect(
+            "Scenarios (empty = benchmark defaults)",
+            options=scenario_choices,
+            default=[],
+            key="bench_scenarios",
+        )
+    with bench_col3:
+        bench_modes = st.multiselect(
+            "Routing modes",
+            options=["heuristic", "ml_shadow", "ml_live"],
+            default=["heuristic", "ml_shadow", "ml_live"],
+            key="bench_modes",
+        )
+        bench_auto_port = st.checkbox("Auto-port", value=True, key="bench_auto_port")
+    with bench_col4:
+        bench_fault_plan = st.text_input(
+            "Fault plan path (optional)",
+            value=str(EMULATOR_DIR / "fault_plan_example.json"),
+            key="bench_fault_plan",
+        )
+        bench_allow_under_min = st.checkbox("Allow under min repeats", value=False, key="bench_allow_under_min")
+        bench_allow_incomplete = st.checkbox("Allow incomplete matrix", value=False, key="bench_allow_incomplete")
+
+    action_col1, action_col2, action_col3 = st.columns(3)
+    with action_col1:
+        st.markdown(" ")
+        if st.button("Start Benchmark Matrix", key="start_benchmark_matrix"):
+            fault_plan = str(bench_fault_plan).strip()
+            if not fault_plan or not Path(fault_plan).exists():
+                fault_plan = ""
+            ok, msg = process_mgr.start_benchmark(
+                profile=str(bench_profile),
+                run_seconds=int(bench_run_seconds),
+                repeats=int(bench_repeats),
+                scenarios=list(bench_scenarios),
+                modes=list(bench_modes),
+                auto_port=bool(bench_auto_port),
+                fault_plan_path=fault_plan,
+                allow_under_min_repeats=bool(bench_allow_under_min),
+                allow_incomplete_matrix=bool(bench_allow_incomplete),
+            )
+            if ok:
+                st.success(msg)
+            else:
+                st.info(msg)
+    with action_col2:
+        if st.button("Run Minimum Matrix", key="run_minimum_matrix"):
+            ok, msg = process_mgr.start_minimum_matrix()
+            if ok:
+                st.success(msg)
+            else:
+                st.info(msg)
+    with action_col3:
+        if st.button("Stop Benchmark Matrix", key="stop_benchmark_matrix"):
+            ok, msg = process_mgr.stop("job:benchmark")
+            if ok:
+                st.success(msg)
+            else:
+                st.info(msg)
+
+    latest_bench_dir = _latest_benchmark_dir()
+    if latest_bench_dir is not None:
+        st.caption(f"Latest benchmark output: {latest_bench_dir}")
+    report_df = _latest_benchmark_report()
+    if not report_df.empty:
+        st.markdown("**Latest Benchmark Comparison Report**")
+        _safe_dataframe(report_df)
+    raw_df = _latest_benchmark_raw()
+    if not raw_df.empty:
+        with st.expander("Latest Benchmark Raw Runs", expanded=False):
+            _safe_dataframe(raw_df)
+
+    st.subheader("Reproduce and Scenario Packs")
+    st.caption("Run reproduction and scenario-pack workflows without terminal commands.")
+    manifests = _recent_manifest_paths(limit=100)
+    manifest_labels = [str(p.relative_to(EMULATOR_DIR)) for p in manifests]
+    rep_col1, rep_col2, rep_col3 = st.columns(3)
+    with rep_col1:
+        selected_manifest_label = st.selectbox(
+            "Manifest to reproduce",
+            options=manifest_labels if manifest_labels else ["(no manifests found)"],
+            key="reproduce_manifest",
+        )
+        reproduce_port = st.number_input("Reproduce port", min_value=1, max_value=65535, value=8000, key="reproduce_port")
+        reproduce_auto_port = st.checkbox("Reproduce auto-port", value=True, key="reproduce_auto_port")
+    with rep_col2:
+        st.markdown(" ")
+        if st.button("Start Reproduce Run", key="start_reproduce_run"):
+            if not manifests:
+                st.warning("No benchmark manifests found yet.")
+            else:
+                idx = manifest_labels.index(selected_manifest_label)
+                manifest = manifests[idx]
+                ok, msg = process_mgr.start_reproduce_run(
+                    manifest_path=str(manifest),
+                    port=int(reproduce_port),
+                    auto_port=bool(reproduce_auto_port),
+                )
+                if ok:
+                    st.success(msg)
+                else:
+                    st.info(msg)
+        if st.button("Stop Reproduce Run", key="stop_reproduce_run"):
+            ok, msg = process_mgr.stop("job:reproduce")
+            if ok:
+                st.success(msg)
+            else:
+                st.info(msg)
+    with rep_col3:
+        st.markdown(" ")
+        if st.button("Generate Scenario Pack", key="start_generate_scenario_pack"):
+            ok, msg = process_mgr.start_generate_scenario_pack()
+            if ok:
+                st.success(msg)
+            else:
+                st.info(msg)
 
     st.subheader("Packet Logging and Comparison")
     st.caption("Capture packet-log snapshots and compare heuristic vs ML routing runs.")

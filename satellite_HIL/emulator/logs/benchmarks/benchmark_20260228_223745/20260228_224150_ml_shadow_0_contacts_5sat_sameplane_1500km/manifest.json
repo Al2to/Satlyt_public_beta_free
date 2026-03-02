@@ -1,0 +1,37 @@
+{
+  "run_started": "2026-02-28T22:39:47",
+  "run_finished": "2026-02-28T22:41:50",
+  "scenario_sha256": "de42636e644db396dc0d857dc53f7f44c28a23fe0cb499624886c8d6d23e40c3",
+  "model_sha256": "f5ac97dfb596f7477fe1626127b01eb28fdb026d8e7df77354888eaf536a4a9f",
+  "config_sha256": "8b87bc78823d835ec358d6ee599c278e6412478e32c954f24da977eca33bf305",
+  "config": {
+    "scenario": "contacts_5sat_sameplane_1500km.json",
+    "mode": "ml_shadow",
+    "repeat_idx": 0,
+    "run_seconds": 120,
+    "traffic_prob": 0.35,
+    "tick_interval_s": 1.0,
+    "seed": 42,
+    "node_ids": [
+      "sat-01",
+      "sat-02",
+      "sat-03",
+      "sat-04",
+      "sat-05"
+    ],
+    "model_path": "model/model.pt"
+  },
+  "metrics": {
+    "deliveries": 204,
+    "drops": 0,
+    "total": 204,
+    "delivery_rate": 1.0,
+    "avg_latency_s": 1.900955076311149,
+    "p95_latency_s": 4.04074774980545,
+    "avg_hops": 1.8774509803921569,
+    "handoff_rate": 0.0,
+    "decision_count": 387,
+    "handoff_count": 0
+  },
+  "raw_files_copied": 18
+}
