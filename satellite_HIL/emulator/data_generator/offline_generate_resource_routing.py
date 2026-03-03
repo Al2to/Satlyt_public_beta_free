@@ -309,7 +309,7 @@ def run_generator(
         "episode", "tick_idx",
         "src", "dst", "candidate",
         "label",
-        "self_to_dst_km", "cand_to_dst_km",
+        "self_to_dst_km", "cand_to_dst_km", "src_to_cand_km",
         "delay_s", "snr_dB", "time_to_next_down_s",
         "self_cpu_load", "self_compute_queue", "self_service_rate", "self_health_bad",
         "cand_cpu_load", "cand_compute_queue", "cand_service_rate", "cand_health_bad",
@@ -417,6 +417,7 @@ def run_generator(
                             cand_to_dst = euclid_km(cand_pos, dst_pos)
 
                             link = link_by_pair.get(tuple(sorted((cur, cand))), {})
+                            src_to_cand_km = float(link.get("distance_km", 0.0))
                             delay_s = float(link.get("delay_s", 0.0))
                             snr_dB = float(link.get("snr_dB", 0.0))
                             tdown_s = float(link.get("time_to_next_down_s", 0.0))
@@ -428,7 +429,7 @@ def run_generator(
                                 ep, ti,
                                 cur, dst0, cand,
                                 1 if cand == chosen else 0,
-                                self_to_dst, cand_to_dst,
+                                self_to_dst, cand_to_dst, src_to_cand_km,
                                 delay_s, snr_dB, tdown_s,
                                 float(tself.get("cpu_load", 0.0)),
                                 float(tself.get("compute_queue", 0.0)),

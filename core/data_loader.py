@@ -86,11 +86,37 @@ def build_parquet_cache(path_gz: Path, out_dir: Path = CACHE_DIR, force: bool = 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    path_gz = Path(path_gz)
+
     # Check if cache already exists
     metadata_file = out_dir / "_metadata.txt"
+    rebuild_required = force
     if metadata_file.exists() and not force:
-        logger.info(f"Parquet cache already exists at {out_dir}")
-        return
+        cache_source = None
+        try:
+            with open(metadata_file, "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.startswith("source:"):
+                        cache_source = line.split(":", 1)[1].strip()
+                        break
+        except OSError:
+            cache_source = None
+
+        if cache_source:
+            try:
+                same_source = Path(cache_source).resolve() == path_gz.resolve()
+            except OSError:
+                same_source = cache_source == str(path_gz)
+            if same_source:
+                logger.info(f"Parquet cache already exists at {out_dir}")
+                return
+        logger.info("Existing cache source differs from requested dataset; rebuilding cache.")
+        rebuild_required = True
+
+    if rebuild_required:
+        for episode_file in out_dir.glob("episode_*.parquet"):
+            episode_file.unlink(missing_ok=True)
+        metadata_file.unlink(missing_ok=True)
 
     logger.info(f"Building Parquet cache from {path_gz}")
     df = load_raw_gz(path_gz)
