@@ -79,6 +79,8 @@ class Router:
         """
         self.selector = selector
         self.hop_cap = hop_cap
+        self._cached_graph = None
+        self._cached_tick = None
 
     def route(self, df: pd.DataFrame, src: str, dst: str,
               tick_idx: int, episode: int) -> RouteResult:
@@ -118,6 +120,11 @@ class Router:
                 master_node=None,
                 failure_reason=f"No data available for tick {tick_idx}"
             )
+
+        # Clear or keep cache depending on tick
+        if self._cached_tick != tick_idx:
+            self._cached_graph = None
+            self._cached_tick = tick_idx
 
         # Ensure derived features
         tick_df = add_derived_features(tick_df)
@@ -220,34 +227,38 @@ class Router:
         Returns:
             (next_hop, hop_record) or (None, None) if no path found
         """
-        # Build directed graph from all edges at this tick
-        G = nx.DiGraph()
-        invalid_edges = 0
+        if self._cached_graph is None:
+            # Build directed graph from all edges at this tick
+            G = nx.DiGraph()
+            invalid_edges = 0
 
-        for _, row in tick_df.iterrows():
-            edge_src = row['src']
-            edge_candidate = row['candidate']
+            for _, row in tick_df.iterrows():
+                edge_src = row['src']
+                edge_candidate = row['candidate']
 
-            # Skip if candidate already visited
-            if edge_candidate in visited:
-                continue
+                # Validate communication range if distance is available
+                if 'src_to_cand_km' in row.index:
+                    src_to_cand_dist = row['src_to_cand_km']
+                    if src_to_cand_dist > COMM_RANGE_KM:
+                        invalid_edges += 1
+                        logger.warning(f"Edge {edge_src} -> {edge_candidate} exceeds comm range: {src_to_cand_dist:.1f}km > {COMM_RANGE_KM}km")
+                        continue
 
-            # Validate communication range if distance is available
-            if 'src_to_cand_km' in row.index:
-                src_to_cand_dist = row['src_to_cand_km']
-                if src_to_cand_dist > COMM_RANGE_KM:
-                    invalid_edges += 1
-                    logger.warning(f"Edge {edge_src} -> {edge_candidate} exceeds comm range: {src_to_cand_dist:.1f}km > {COMM_RANGE_KM}km")
-                    continue
+                # Compute edge weight using baseline cost
+                # Use simple distance-based weight for graph search
+                weight = row['cand_to_dst_km']
+                G.add_edge(edge_src, edge_candidate, weight=weight, data=row)
 
-            # Compute edge weight using baseline cost
-            # Use simple distance-based weight for graph search
-            weight = row['cand_to_dst_km']
-
-            G.add_edge(edge_src, edge_candidate, weight=weight, data=row)
-
-        if invalid_edges > 0:
-            logger.warning(f"Filtered {invalid_edges} edges exceeding {COMM_RANGE_KM}km communication range")
+            if invalid_edges > 0:
+                logger.warning(f"Filtered {invalid_edges} edges exceeding {COMM_RANGE_KM}km communication range")
+                
+            self._cached_graph = G
+            
+        G = self._cached_graph.copy()
+        
+        # Remove visited nodes from the graph to prevent cycles during shortest_path computation
+        nodes_to_remove = [node for node in visited if node in G and node != src]
+        G.remove_nodes_from(nodes_to_remove)
 
         # Find shortest path from src to dst
         try:
@@ -270,13 +281,14 @@ class Router:
             return None, None
 
 
-def create_router(algorithm: str, hop_cap: int = DEFAULT_HOP_CAP, **kwargs) -> Router:
+def create_router(algorithm: str, hop_cap: int = DEFAULT_HOP_CAP, use_onnx: bool = True, **kwargs) -> Router:
     """
     Factory function to create router with specified algorithm.
 
     Args:
         algorithm: Algorithm name ('progress_greedy', 'progress_compute', 'learned_mlp')
         hop_cap: Maximum hops
+        use_onnx: Attempt to load an ONNX-optimized model if possible. Default True.
         **kwargs: Algorithm-specific parameters
 
     Returns:
@@ -285,6 +297,42 @@ def create_router(algorithm: str, hop_cap: int = DEFAULT_HOP_CAP, **kwargs) -> R
     if algorithm in ['progress_greedy', 'progress_compute']:
         selector = BaselineSelector(algorithm, **kwargs)
     elif algorithm == 'learned_mlp':
+        from .learned_ranker import MODEL_PATH
+        
+        # Check if we should try to load ONNX
+        if use_onnx:
+            onnx_path = MODEL_PATH.with_suffix('.onnx')
+            if onnx_path.exists():
+                try:
+                    from .inference import RankerInference
+                    from .learned_ranker import LearnedRanker
+                    
+                    logger.info(f"Loading optimized ONNX model from {onnx_path}")
+                    inference_engine = RankerInference(onnx_path)
+                    
+                    # Create standard ranker, load weights/scaler, then swap model
+                    selector = LearnedRanker()
+                    selector.load()
+                    selector.model = inference_engine # This duck types .predict correctly
+                    selector.model.eval = lambda: None # Mock eval()
+                    selector.model.to = lambda x: None # Mock to()
+                    
+                    # Wrap predict to match PyTorch model signature expected by select_candidate
+                    def predict_wrapper(features):
+                        features_np = features.cpu().numpy() if hasattr(features, 'cpu') else features
+                        scores = inference_engine.predict(features_np)
+                        import torch
+                        return torch.tensor(scores)
+                        
+                    selector.model.forward = predict_wrapper
+                    selector.model.__call__ = predict_wrapper
+                    return Router(selector, hop_cap)
+
+                except Exception as e:
+                    logger.warning(f"Failed to load ONNX model. Falling back to PyTorch. Error: {e}")
+
+        # PyTorch fallback
+        logger.info("Loading PyTorch LearnedRanker")
         selector = LearnedRanker()
         selector.load()  # Load pre-trained model
     else:

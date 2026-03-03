@@ -2620,3 +2620,93 @@ INFO:core.data_loader:Loaded episode 0: 20,000 rows
 INFO:core.data_loader:Loaded episode 0: 20,000 rows
 INFO:core.data_loader:Loaded episode 0: 20,000 rows
   Stopping...
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8502
+  Network URL: http://10.44.194.190:8502
+  External URL: http://136.152.214.240:8502
+
+  Stopping...
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8502
+  Network URL: http://10.44.194.190:8502
+  External URL: http://136.152.214.240:8502
+
+2026-03-03 13:17:03.322 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-03-03 13:27:16.119 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+2026-03-03 13:27:16.542 Port 8502 is not available
+2026-03-03 13:27:17.145 Please replace `use_container_width` with `width`.
+
+`use_container_width` will be removed after 2025-12-31.
+
+For `use_container_width=True`, use `width='stretch'`. For `use_container_width=False`, use `width='content'`.
+  Stopping...
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8502
+  Network URL: http://10.44.194.190:8502
+  External URL: http://136.152.214.240:8502
+
+INFO:core.data_loader:Loaded episode 0: 25,940 rows
+INFO:core.data_loader:Loaded episode 1: 26,071 rows
+INFO:core.data_loader:Loaded episode 2: 25,693 rows
+INFO:core.data_loader:Loaded episode 3: 26,228 rows
+INFO:core.data_loader:Loaded episode 4: 26,115 rows
+INFO:core.data_loader:Loaded episode 5: 26,092 rows
+INFO:core.data_loader:Loaded episode 6: 26,053 rows
+INFO:core.data_loader:Loaded episode 7: 25,851 rows
+INFO:core.data_loader:Loaded episode 8: 26,251 rows
+INFO:core.data_loader:Loaded episode 9: 25,882 rows
+INFO:core.data_loader:Loaded episode 10: 26,114 rows
+INFO:core.data_loader:Loaded episode 11: 26,003 rows
+INFO:core.data_loader:Loaded episode 12: 26,079 rows
+INFO:core.data_loader:Loaded episode 13: 25,920 rows
+INFO:core.data_loader:Loaded episode 14: 25,980 rows
+INFO:core.data_loader:Loaded episode 15: 26,073 rows
+INFO:core.data_loader:Loaded episode 16: 26,235 rows
+INFO:core.data_loader:Loaded episode 17: 26,178 rows
+INFO:core.data_loader:Loaded episode 18: 25,960 rows
+INFO:core.data_loader:Loaded episode 19: 26,070 rows
+INFO:core.data_loader:Loaded episode 0: 25,940 rows
+INFO:core.data_loader:Loaded episode 0: 25,940 rows
+
+  You can now view your Streamlit app in your browser.
+
+  Local URL: http://localhost:8502
+  Network URL: http://10.44.194.190:8502
+  External URL: http://136.152.214.240:8502
+
+INFO:core.data_loader:Loaded episode 0: 25,940 rows
+INFO:core.data_loader:Loaded episode 1: 26,071 rows
+INFO:core.data_loader:Loaded episode 2: 25,693 rows
+INFO:core.data_loader:Loaded episode 3: 26,228 rows
+INFO:core.data_loader:Loaded episode 4: 26,115 rows
+INFO:core.data_loader:Loaded episode 5: 26,092 rows
+INFO:core.data_loader:Loaded episode 6: 26,053 rows
+INFO:core.data_loader:Loaded episode 7: 25,851 rows
+INFO:core.data_loader:Loaded episode 8: 26,251 rows
+INFO:core.data_loader:Loaded episode 9: 25,882 rows
+INFO:core.data_loader:Loaded episode 10: 26,114 rows
+INFO:core.data_loader:Loaded episode 11: 26,003 rows
+INFO:core.data_loader:Loaded episode 12: 26,079 rows
+INFO:core.data_loader:Loaded episode 13: 25,920 rows
+INFO:core.data_loader:Loaded episode 14: 25,980 rows
+INFO:core.data_loader:Loaded episode 15: 26,073 rows
+INFO:core.data_loader:Loaded episode 16: 26,235 rows
+INFO:core.data_loader:Loaded episode 17: 26,178 rows
+INFO:core.data_loader:Loaded episode 18: 25,960 rows
+INFO:core.data_loader:Loaded episode 19: 26,070 rows
+INFO:core.data_loader:Loaded episode 0: 25,940 rows
+INFO:core.data_loader:Loaded episode 0: 25,940 rows

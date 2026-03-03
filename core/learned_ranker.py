@@ -394,6 +394,23 @@ class LearnedRanker:
         if self.scaler is not None:
             self.scaler.save()
 
+        # Export to ONNX
+        if self.model is not None and self.input_dim is not None:
+            onnx_path = model_path.with_suffix('.onnx')
+            dummy_input = torch.randn(1, self.input_dim).to(self.device)
+            torch.onnx.export(
+                self.model,
+                dummy_input,
+                onnx_path,
+                export_params=True,
+                opset_version=14,
+                do_constant_folding=True,
+                input_names=['input'],
+                output_names=['score'],
+                dynamic_axes={'input': {0: 'batch_size'}, 'score': {0: 'batch_size'}}
+            )
+            logger.info(f"Model exported to ONNX format at {onnx_path}")
+
         logger.info(f"Model saved to {model_path}")
 
     def load(self, model_path: Path = MODEL_PATH) -> None:

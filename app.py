@@ -157,27 +157,41 @@ with tab_ops:
         components.iframe(mission_url, height=980, scrolling=True)
 
 with tab_ml_ui:
-    st.caption("Runs `app_improved.py` (original ML routing UI) on a separate local port and embeds it here.")
-    c1, c2 = st.columns(2)
-    with c1:
-        if st.button("Start ML UI", key="start_ml_ui"):
-            ok, msg = _start_ml_ui()
-            st.success(msg) if ok else st.warning(msg)
-    with c2:
-        if st.button("Stop ML UI", key="stop_ml_ui"):
-            ok, msg = _stop_ml_ui()
-            st.success(msg) if ok else st.info(msg)
+    st.caption("Full ML routing UI with constellation preview, orbit configs, and route explorer.")
+
+    # Auto-start app_improved.py if not already running
+    if not _ml_ui_running():
+        ok, msg = _start_ml_ui()
+        if ok:
+            st.success(msg)
+            import time
+            time.sleep(3)  # Give it a moment to boot
+            st.rerun()
+        else:
+            st.warning(msg)
 
     running = _ml_ui_running()
     ml_ui_url = f"http://127.0.0.1:{ML_UI_PORT}"
-    st.markdown(f"ML UI URL: `{ml_ui_url}`")
+
     if running:
         proc = _ml_ui_proc()
-        st.success(f"ML UI running (pid {proc.pid})")
+        cols = st.columns([6, 1])
+        with cols[0]:
+            st.markdown(f"**ML UI running** (pid {proc.pid}) — `{ml_ui_url}`")
+        with cols[1]:
+            if st.button("Stop ML UI", key="stop_ml_ui"):
+                _stop_ml_ui()
+                st.rerun()
         components.iframe(ml_ui_url, height=980, scrolling=True)
     else:
-        st.info("ML UI is not running. Click 'Start ML UI'.")
+        st.info("ML UI is starting up... If it doesn't appear, click below.")
+        if st.button("Start ML UI", key="start_ml_ui", type="primary"):
+            ok, msg = _start_ml_ui()
+            if ok:
+                st.success(msg)
+                import time
+                time.sleep(3)
+                st.rerun()
+            else:
+                st.error(msg)
 
-    log_path = st.session_state.get("ml_ui_log_path")
-    if log_path:
-        st.caption(f"Log file: {log_path}")

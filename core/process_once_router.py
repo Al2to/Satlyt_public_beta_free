@@ -155,63 +155,53 @@ class TimeSliceGraph:
 
     def _aggregate_node_features(self):
         """
-        Aggregate node-level features from edge data.
-
-        Strategy:
-        - For node u as source: aggregate self_* features across rows where src==u
-        - For node v as candidate: aggregate cand_* features across rows where candidate==v
-        - Merge: prefer self_* when available, else use cand_* aggregate
+        Aggregate node-level features from edge data using vectorized operations.
         """
-        # Aggregate source features
-        src_features = {}
-        for sat in self.tick_df['src'].unique():
-            src_rows = self.tick_df[self.tick_df['src'] == sat]
-            src_features[sat] = {
-                'cpu_load': src_rows['self_cpu_load'].median(),
-                'compute_queue': src_rows['self_compute_queue'].median(),
-                'service_rate': src_rows['self_service_rate'].median(),
-                'health_bad': int(src_rows['self_health_bad'].mode()[0])
-            }
+        # Group by 'src' and aggregate self features
+        src_groups = self.tick_df.groupby('src').agg({
+            'self_cpu_load': 'median',
+            'self_compute_queue': 'median',
+            'self_service_rate': 'median'
+            # We will handle health_bad mode separately to avoid complex agg functions
+        })
+        
+        # Mode is computationally expensive in groupby.agg, compute it manually using a lambda or just mean and round
+        src_health = self.tick_df.groupby('src')['self_health_bad'].apply(lambda x: x.mode()[0] if len(x) > 0 else 0)
+        src_groups['health_bad'] = src_health
 
-        # Aggregate candidate features
-        cand_features = {}
-        for sat in self.tick_df['candidate'].unique():
-            cand_rows = self.tick_df[self.tick_df['candidate'] == sat]
-            cand_features[sat] = {
-                'cpu_load': cand_rows['cand_cpu_load'].median(),
-                'compute_queue': cand_rows['cand_compute_queue'].median(),
-                'service_rate': cand_rows['cand_service_rate'].median(),
-                'health_bad': int(cand_rows['cand_health_bad'].mode()[0])
-            }
+        # Group by 'candidate' and aggregate cand features
+        cand_groups = self.tick_df.groupby('candidate').agg({
+            'cand_cpu_load': 'median',
+            'cand_compute_queue': 'median',
+            'cand_service_rate': 'median'
+        })
+        cand_health = self.tick_df.groupby('candidate')['cand_health_bad'].apply(lambda x: x.mode()[0] if len(x) > 0 else 0)
+        cand_groups['health_bad'] = cand_health
 
-        # Also include dst nodes
-        for sat in self.tick_df['dst'].unique():
-            if sat not in src_features and sat not in cand_features:
-                # Dst may appear as candidate in other scenarios
-                dst_as_cand = self.tick_df[self.tick_df['candidate'] == sat]
-                if len(dst_as_cand) > 0:
-                    cand_features[sat] = {
-                        'cpu_load': dst_as_cand['cand_cpu_load'].median(),
-                        'compute_queue': dst_as_cand['cand_compute_queue'].median(),
-                        'service_rate': dst_as_cand['cand_service_rate'].median(),
-                        'health_bad': int(dst_as_cand['cand_health_bad'].mode()[0])
-                    }
-
-        # Merge: prefer src_features when available
-        all_satellites = set(src_features.keys()) | set(cand_features.keys())
+        all_satellites = set(self.tick_df['src'].unique()) | set(self.tick_df['candidate'].unique()) | set(self.tick_df['dst'].unique())
 
         for sat in all_satellites:
-            if sat in src_features:
-                feat = src_features[sat]
+            if sat in src_groups.index:
+                cpu = src_groups.loc[sat, 'self_cpu_load']
+                queue = src_groups.loc[sat, 'self_compute_queue']
+                rate = src_groups.loc[sat, 'self_service_rate']
+                health = int(src_groups.loc[sat, 'health_bad'])
+            elif sat in cand_groups.index:
+                cpu = cand_groups.loc[sat, 'cand_cpu_load']
+                queue = cand_groups.loc[sat, 'cand_compute_queue']
+                rate = cand_groups.loc[sat, 'cand_service_rate']
+                health = int(cand_groups.loc[sat, 'health_bad'])
             else:
-                feat = cand_features[sat]
-
+                # Dst node not in src or cand. We could search again, but realistically it's rare.
+                # Just use default fallback if it's purely a destination node with no edges.
+                cpu, queue, rate, health = 0.0, 0.0, 1.0, 0
+                
             self.node_features[sat] = NodeFeatures(
                 satellite=sat,
-                cpu_load=feat['cpu_load'],
-                compute_queue=feat['compute_queue'],
-                service_rate=feat['service_rate'],
-                health_bad=feat['health_bad']
+                cpu_load=cpu,
+                compute_queue=queue,
+                service_rate=rate,
+                health_bad=health
             )
 
     def get_edge_delay(self, u: str, v: str) -> Optional[float]:
@@ -506,8 +496,10 @@ class ProcessOnceRouter:
         Also identifies:
         - Processing node (where processed flag flipped 0->1)
         - Communication delay (sum of edge delays)
-        - Processing delay (total_cost - comm_delay)
         """
+        # Compute delays:
+        # - Communication delay (time over links)
+        # - Processing delay (total_cost - comm_delay)
         # Reconstruct states in reverse
         states = []
         current = goal_state

@@ -39,6 +39,20 @@ from core.mission_ui import render_mission_operations_tab
 from satellite_HIL.emulator.services.scenario_generator import generate_oef
 from satellite_HIL.emulator.data_generator.offline_generate_resource_routing import run_generator
 
+from core.ui.data_utils import (
+    load_cached_episodes, load_cached_profile, load_episode_partition,
+    compute_dataset_overview, _cache_and_profile_dataset
+)
+from core.ui.math_utils import (
+    _clamp01, _score_band, _compute_graph_metrics_from_points,
+    _sat_pos_km, _compute_generated_points, _estimate_ml_readiness
+)
+from core.ui.constellation_generator import (
+    _load_oef_snapshot, _build_generated_constellation_preview, _build_existing_oef_preview
+)
+from core.ui.route_explorer import render_algorithm_comparison, _safe_dataframe
+
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -112,454 +126,8 @@ st.markdown("---")
 
 
 # Cached helpers
-@st.cache_data
-def load_cached_episodes():
-    """Load list of available episodes."""
-    return get_episodes(CACHE_DIR)
 
 
-@st.cache_data
-def load_cached_profile():
-    """Load dataset profile if available."""
-    if PROFILE_PATH.exists():
-        return load_profile(PROFILE_PATH)
-    return None
-
-
-@st.cache_data
-def load_episode_partition(episode: int):
-    """Load a cached Parquet partition (with caching)."""
-    return load_partition(episode, CACHE_DIR)
-
-
-@st.cache_data
-def compute_dataset_overview(episodes_tuple):
-    """Aggregate dataset metrics directly from cached Parquet."""
-    episodes = list(episodes_tuple)
-    if not episodes:
-        return None
-
-    total_rows = 0
-    total_groups = 0
-    total_positive = 0
-    tick_ids = set()
-    satellites = set()
-
-    for episode in episodes:
-        df = load_episode_partition(episode)
-        total_rows += len(df)
-        total_positive += int((df['label'] == 1).sum())
-        tick_ids.update(df['tick_idx'].unique().tolist())
-        satellites.update(df['src'].unique().tolist())
-        satellites.update(df['dst'].unique().tolist())
-        satellites.update(df['candidate'].unique().tolist())
-        total_groups += df.groupby(['episode', 'tick_idx', 'src', 'dst']).ngroups
-
-    avg_candidates = (total_rows / total_groups) if total_groups else 0
-
-    return {
-        'total_rows': total_rows,
-        'episodes': len(episodes),
-        'ticks': len(tick_ids),
-        'satellites': len(satellites),
-        'decision_groups': total_groups,
-        'avg_candidates': avg_candidates,
-        'positive_rate': (total_positive / total_rows) if total_rows else 0,
-        'positive_total': total_positive,
-    }
-
-
-def _cache_and_profile_dataset(data_path: Path, force: bool = False) -> None:
-    build_parquet_cache(data_path, CACHE_DIR, force=force)
-    sample_df = load_raw_gz(data_path, nrows=100000)
-    profile = profile_dataset(sample_df)
-    save_profile(profile)
-    st.cache_data.clear()
-
-
-@st.cache_data
-def _load_oef_snapshot(oef_path: str):
-    path = Path(oef_path)
-    if not path.exists():
-        return None
-    with open(path, "r", encoding="utf-8") as f:
-        payload = json.load(f)
-    ticks = payload if isinstance(payload, list) else [payload]
-    if not ticks:
-        return None
-    tick0 = ticks[0]
-    vehicles = tick0.get("vehicles", [])
-    contacts = [c for c in tick0.get("contacts", []) if c.get("up", True)]
-    return {"vehicles": vehicles, "contacts": contacts, "ticks": len(ticks)}
-
-
-def _sat_pos_km(radius_km: float, theta: float, incl_rad: float, raan_rad: float):
-    x1 = radius_km * math.cos(theta)
-    y1 = radius_km * math.sin(theta) * math.cos(incl_rad)
-    z1 = radius_km * math.sin(theta) * math.sin(incl_rad)
-    cr = math.cos(raan_rad)
-    sr = math.sin(raan_rad)
-    x = x1 * cr - y1 * sr
-    y = x1 * sr + y1 * cr
-    z = z1
-    return [x, y, z]
-
-
-def _build_generated_constellation_preview(
-    sat_count: int,
-    planes: int,
-    altitude_km: float,
-    inclination_deg: float,
-    contact_cutoff_km: float,
-    phase: float,
-):
-    earth_r = 6371.0
-    radius_km = earth_r + float(altitude_km)
-    incl = math.radians(float(inclination_deg))
-    points = []
-    ids = []
-
-    for i in range(int(sat_count)):
-        plane_idx = i % int(planes)
-        raan = (2.0 * math.pi * plane_idx) / float(max(1, planes))
-        base_phase = (2.0 * math.pi * i) / float(max(1, sat_count))
-        theta = base_phase + 2.0 * math.pi * phase
-        pos = _sat_pos_km(radius_km, theta, incl, raan)
-        points.append(pos)
-        ids.append(f"sat-{i+1:02d}")
-
-    fig = go.Figure()
-
-    # Draw a lightweight Earth sphere for context.
-    u = np.linspace(0, 2 * np.pi, 28)
-    v = np.linspace(0, np.pi, 16)
-    xs = earth_r * np.outer(np.cos(u), np.sin(v))
-    ys = earth_r * np.outer(np.sin(u), np.sin(v))
-    zs = earth_r * np.outer(np.ones_like(u), np.cos(v))
-    fig.add_trace(
-        go.Surface(
-            x=xs,
-            y=ys,
-            z=zs,
-            opacity=0.18,
-            showscale=False,
-            colorscale=[[0, "#2D6CDF"], [1, "#6BA8FF"]],
-            hoverinfo="skip",
-            name="Earth",
-        )
-    )
-
-    # Orbit guide rings per plane.
-    ring_t = np.linspace(0, 2 * np.pi, 140)
-    for p in range(int(max(1, planes))):
-        raan = (2.0 * math.pi * p) / float(max(1, planes))
-        ring = np.array([_sat_pos_km(radius_km, float(t), incl, raan) for t in ring_t])
-        fig.add_trace(
-            go.Scatter3d(
-                x=ring[:, 0],
-                y=ring[:, 1],
-                z=ring[:, 2],
-                mode="lines",
-                line=dict(color="rgba(100,180,255,0.35)", width=2),
-                hoverinfo="skip",
-                name=f"Plane {p+1}",
-                showlegend=False,
-            )
-        )
-
-    pts = np.array(points)
-    show_labels = len(ids) <= 120
-    fig.add_trace(
-        go.Scatter3d(
-            x=pts[:, 0],
-            y=pts[:, 1],
-            z=pts[:, 2],
-            mode="markers+text" if show_labels else "markers",
-            marker=dict(size=5, color="#F59E0B"),
-            text=ids if show_labels else None,
-            textposition="top center",
-            name="Satellites",
-            hovertemplate="%{text}<extra></extra>" if show_labels else "Satellite<extra></extra>",
-        )
-    )
-
-    # Draw active links based on cutoff (high-level estimate).
-    up_links = 0
-    link_preview_limited = len(points) > 200
-    if not link_preview_limited:
-        for i in range(len(points)):
-            for j in range(i + 1, len(points)):
-                pa = np.array(points[i], dtype=float)
-                pb = np.array(points[j], dtype=float)
-                d = float(np.linalg.norm(pa - pb))
-                if d <= float(contact_cutoff_km):
-                    up_links += 1
-                    fig.add_trace(
-                        go.Scatter3d(
-                            x=[pa[0], pb[0]],
-                            y=[pa[1], pb[1]],
-                            z=[pa[2], pb[2]],
-                            mode="lines",
-                            line=dict(color="rgba(16,185,129,0.32)", width=2),
-                            hoverinfo="skip",
-                            showlegend=False,
-                        )
-                    )
-
-    fig.update_layout(
-        margin=dict(l=0, r=0, t=10, b=0),
-        scene=dict(
-            xaxis=dict(visible=False),
-            yaxis=dict(visible=False),
-            zaxis=dict(visible=False),
-            aspectmode="data",
-            bgcolor="rgba(0,0,0,0)",
-        ),
-        paper_bgcolor="rgba(0,0,0,0)",
-    )
-    return fig, up_links, link_preview_limited
-
-
-def _build_existing_oef_preview(oef_path: Path):
-    snap = _load_oef_snapshot(str(oef_path))
-    if not snap:
-        return None, 0, 0, 0
-
-    vehicles = snap["vehicles"]
-    contacts = snap["contacts"]
-    by_id = {v.get("id"): v.get("pos_km") for v in vehicles if v.get("id") and v.get("pos_km")}
-    ids = list(by_id.keys())
-    if not ids:
-        return None, 0, 0, snap["ticks"]
-
-    pts = np.array([by_id[sid] for sid in ids], dtype=float)
-    fig = go.Figure()
-    show_labels = len(ids) <= 120
-    fig.add_trace(
-        go.Scatter3d(
-            x=pts[:, 0],
-            y=pts[:, 1],
-            z=pts[:, 2],
-            mode="markers+text" if show_labels else "markers",
-            marker=dict(size=5, color="#60A5FA"),
-            text=ids if show_labels else None,
-            textposition="top center",
-            name="Satellites",
-            hovertemplate="%{text}<extra></extra>" if show_labels else "Satellite<extra></extra>",
-        )
-    )
-
-    max_links_to_draw = 2500
-    up_links_total = 0
-    shown_links = 0
-    link_step = max(1, len(contacts) // max_links_to_draw)
-    for idx, c in enumerate(contacts):
-        a = c.get("a")
-        b = c.get("b")
-        pa = by_id.get(a)
-        pb = by_id.get(b)
-        if not pa or not pb:
-            continue
-        up_links_total += 1
-        if idx % link_step != 0:
-            continue
-        shown_links += 1
-        fig.add_trace(
-            go.Scatter3d(
-                x=[pa[0], pb[0]],
-                y=[pa[1], pb[1]],
-                z=[pa[2], pb[2]],
-                mode="lines",
-                line=dict(color="rgba(16,185,129,0.35)", width=2),
-                hoverinfo="skip",
-                showlegend=False,
-            )
-        )
-
-    fig.update_layout(
-        margin=dict(l=0, r=0, t=10, b=0),
-        scene=dict(
-            xaxis=dict(visible=False),
-            yaxis=dict(visible=False),
-            zaxis=dict(visible=False),
-            aspectmode="data",
-            bgcolor="rgba(0,0,0,0)",
-        ),
-        paper_bgcolor="rgba(0,0,0,0)",
-    )
-    return fig, up_links_total, shown_links, snap["ticks"]
-
-
-def _clamp01(x: float) -> float:
-    return max(0.0, min(1.0, float(x)))
-
-
-def _score_band(value: float, low: float, high: float) -> float:
-    """Triangular score: 1 in [low, high], falls off linearly outside."""
-    v = float(value)
-    if low <= v <= high:
-        return 1.0
-    if v < low:
-        return _clamp01(v / max(1e-6, low))
-    # v > high
-    return _clamp01(high / max(1e-6, v))
-
-
-def _compute_graph_metrics_from_points(points: list[list[float]], cutoff_km: float):
-    n = len(points)
-    if n < 2:
-        return {"avg_degree": 0.0, "density": 0.0, "largest_comp_ratio": 0.0, "edge_count": 0}
-
-    nbrs = [[] for _ in range(n)]
-    edge_count = 0
-    cutoff = float(cutoff_km)
-    for i in range(n):
-        pi = np.array(points[i], dtype=float)
-        for j in range(i + 1, n):
-            pj = np.array(points[j], dtype=float)
-            d = float(np.linalg.norm(pi - pj))
-            if d <= cutoff:
-                nbrs[i].append(j)
-                nbrs[j].append(i)
-                edge_count += 1
-
-    degrees = [len(x) for x in nbrs]
-    avg_degree = float(np.mean(degrees)) if degrees else 0.0
-    density = (2.0 * edge_count) / float(n * (n - 1))
-
-    # Largest connected component ratio
-    seen = set()
-    largest = 0
-    for i in range(n):
-        if i in seen:
-            continue
-        stack = [i]
-        size = 0
-        while stack:
-            cur = stack.pop()
-            if cur in seen:
-                continue
-            seen.add(cur)
-            size += 1
-            for nxt in nbrs[cur]:
-                if nxt not in seen:
-                    stack.append(nxt)
-        largest = max(largest, size)
-    largest_ratio = largest / float(n)
-
-    return {
-        "avg_degree": avg_degree,
-        "density": density,
-        "largest_comp_ratio": largest_ratio,
-        "edge_count": edge_count,
-    }
-
-
-def _compute_generated_points(
-    sat_count: int,
-    planes: int,
-    altitude_km: float,
-    inclination_deg: float,
-    phase: float,
-):
-    earth_r = 6371.0
-    radius_km = earth_r + float(altitude_km)
-    incl = math.radians(float(inclination_deg))
-    points = []
-    for i in range(int(sat_count)):
-        plane_idx = i % int(max(1, planes))
-        raan = (2.0 * math.pi * plane_idx) / float(max(1, planes))
-        base_phase = (2.0 * math.pi * i) / float(max(1, sat_count))
-        theta = base_phase + 2.0 * math.pi * phase
-        points.append(_sat_pos_km(radius_km, theta, incl, raan))
-    return points
-
-
-def _estimate_ml_readiness(
-    sat_count: int,
-    ticks: int,
-    packets_per_tick: int,
-    episodes: int,
-    k_neg: int,
-    avg_degree: float,
-    largest_comp_ratio: float,
-    density: float,
-):
-    reasons = []
-    risks = []
-
-    # Signal richness: enough alternatives per decision
-    alt_score = _score_band(avg_degree, 2.0, 20.0)
-    if avg_degree < 2.0:
-        risks.append("Low neighbor count; many decisions may have no viable alternatives.")
-    elif avg_degree > 30.0:
-        risks.append("Very dense graph; decisions may be noisy and expensive to train.")
-    else:
-        reasons.append("Neighbor count supports multi-candidate decisions.")
-
-    conn_score = _score_band(largest_comp_ratio, 0.85, 1.0)
-    if largest_comp_ratio < 0.85:
-        risks.append("Constellation is weakly connected; many source-destination pairs may be unreachable.")
-    else:
-        reasons.append("Connectivity is high enough for stable route supervision.")
-
-    # Training volume (proxy)
-    decision_volume = float(max(1, episodes) * max(1, ticks) * max(1, packets_per_tick))
-    volume_score = _score_band(decision_volume, 50_000.0, 5_000_000.0)
-    if decision_volume < 50_000:
-        risks.append("Low decision volume; model may underfit.")
-    else:
-        reasons.append("Decision volume is sufficient for training.")
-
-    # Class balance after negative sampling: target around 0.3-0.5 positives
-    pos_rate = 1.0 / float(max(1, k_neg + 1))
-    balance_score = _score_band(pos_rate, 0.25, 0.60)
-    if pos_rate < 0.2:
-        risks.append("High class imbalance from negative sampling; consider lower k-neg.")
-    else:
-        reasons.append("Positive/negative ratio is workable for the current learner.")
-
-    sat_score = _score_band(float(sat_count), 20.0, 1500.0)
-    if sat_count < 10:
-        risks.append("Very small constellation limits topology diversity.")
-    else:
-        reasons.append("Constellation size offers useful topology variation.")
-
-    # Penalize extreme density a bit (for cost/noise)
-    density_penalty = 0.0
-    if density > 0.35:
-        density_penalty = min(0.25, (density - 0.35) * 0.8)
-        risks.append("Link density is very high; runtime and label ambiguity may increase.")
-
-    weighted = (
-        0.28 * alt_score
-        + 0.26 * conn_score
-        + 0.22 * volume_score
-        + 0.14 * balance_score
-        + 0.10 * sat_score
-    )
-    weighted = max(0.0, weighted - density_penalty)
-    score = int(round(100.0 * _clamp01(weighted)))
-
-    if score >= 80:
-        grade = "High"
-        color = "success"
-    elif score >= 60:
-        grade = "Medium"
-        color = "warning"
-    else:
-        grade = "Low"
-        color = "error"
-
-    return {
-        "score": score,
-        "grade": grade,
-        "color": color,
-        "reasons": reasons,
-        "risks": risks,
-        "decision_volume": int(decision_volume),
-        "pos_rate": pos_rate,
-    }
 
 
 episodes = load_cached_episodes()
@@ -942,11 +510,25 @@ with control_col:
 
         if algorithm == "learned_mlp":
             st.subheader("Model Training")
-            if st.button("Train Model", use_container_width=True, key="train_model_btn"):
-                with st.spinner("Training model..."):
+            
+            # Start a thread to train the model to avoid blocking UI
+            if "training_status" not in st.session_state:
+                st.session_state["training_status"] = "idle"
+            
+            if st.session_state["training_status"] == "training":
+                st.info("Model is currently training in the background. Please wait...")
+                if st.button("Refresh Status", use_container_width=True):
+                    st.rerun()
+            elif st.button("Train Model", use_container_width=True, key="train_model_btn"):
+                st.session_state["training_status"] = "training"
+                st.rerun()
+                
+            if st.session_state["training_status"] == "training":
+                import threading
+                def _train_thread_worker(episodes, base_cache_dir):
                     try:
                         def sample_episode(episode: int, frac: float) -> pd.DataFrame:
-                            df_episode = load_partition(episode, CACHE_DIR)
+                            df_episode = load_partition(episode, base_cache_dir)
                             return sample_decision_groups(df_episode, frac=frac, random_state=42)
 
                         train_parts = []
@@ -956,8 +538,9 @@ with control_col:
                             train_parts.append(sample_episode(episodes[1], 0.3))
 
                         if not train_parts:
-                            st.error("Need at least one episode to train.")
-                            st.stop()
+                            st.session_state["training_status"] = "error"
+                            st.session_state["training_message"] = "Need at least one episode to train."
+                            return
 
                         train_df = pd.concat(train_parts, ignore_index=True)
                         val_df = sample_episode(episodes[2], 0.2) if len(episodes) > 2 else None
@@ -966,9 +549,28 @@ with control_col:
                         report = ranker.train(train_df, val_df)
                         ranker.save(MODEL_PATH)
                         save_train_report(report)
-                        st.success(f"Model trained! ({report['epochs_trained']} epochs)")
+                        st.session_state["training_status"] = "success"
+                        st.session_state["training_message"] = f"Model trained! ({report['epochs_trained']} epochs)"
                     except Exception as e:
-                        st.error(f"Training error: {e}")
+                        st.session_state["training_status"] = "error"
+                        st.session_state["training_message"] = f"Training error: {e}"
+
+                # We have to fetch these args outside the thread to avoid context issues
+                eps = list(episodes)
+                cache_d = CACHE_DIR
+                
+                # We use a thread to prevent blocking
+                # However, updating session_state from a background thread can occasionally be tricky with Streamlit 
+                # A common hack is attaching a script runner or just relying on auto-refresh via a sleep/rerun loop
+                worker = threading.Thread(target=_train_thread_worker, args=(eps, cache_d))
+                from streamlit.runtime.scriptrunner import add_script_run_ctx
+                add_script_run_ctx(worker)
+                worker.start()
+            
+            if st.session_state["training_status"] == "success":
+                st.success(st.session_state.get("training_message", "Training complete!"))
+            elif st.session_state["training_status"] == "error":
+                st.error(st.session_state.get("training_message", "An error occurred during training."))
 
             if MODEL_PATH.exists():
                 st.info(f"Model available at {MODEL_PATH}")
@@ -1041,6 +643,54 @@ with main_col:
 if not episodes:
     with main_col:
         st.warning("Load the constellation dataset to unlock the Route Explorer.")
+        # Still render Mission Operations even without data
+        st.header("Mission Operations")
+        st.caption("Unified surface: stable embedded mission page by default.")
+        mission_mode_labels = [
+            "Integrated Controls (Lite, Recommended)",
+            "Embedded (Stable)",
+            "Integrated Controls (Experimental)",
+        ]
+        mission_mode_label = st.radio(
+            "Mission UI Mode",
+            options=mission_mode_labels,
+            horizontal=True,
+            key="mission_ui_mode_nodata",
+        )
+        mission_mode_map = {
+            "Integrated Controls (Lite, Recommended)": "integrated_lite",
+            "Embedded (Stable)": "embedded",
+            "Integrated Controls (Experimental)": "integrated_experimental",
+        }
+        mission_mode = mission_mode_map.get(mission_mode_label, "integrated_lite")
+
+        if mission_mode == "embedded":
+            mission_base_url = st.text_input(
+                "Mission UI Base URL",
+                value=DEFAULT_CEN_BASE_URL,
+                help="Use 127.0.0.1 for local control, or LAN IP when needed.",
+                key="mission_base_url_embedded_nodata",
+            )
+            mission_url = f"{mission_base_url.rstrip('/')}/mission/ui"
+            st.markdown(f"Embedded source: {mission_url}")
+            st.code(
+                "python satellite_HIL/emulator/cen_server.py --oef contacts_5sat_intermittent_1500km.json --host 0.0.0.0 --port 8000"
+            )
+            components.iframe(mission_url, height=980, scrolling=True)
+        elif mission_mode == "integrated_lite":
+            try:
+                render_mission_operations_tab(show_snapshots=False)
+            except Exception as exc:
+                st.error(f"Mission Operations crashed: {exc}")
+                import traceback
+                st.code(traceback.format_exc())
+        else:
+            try:
+                render_mission_operations_tab(show_snapshots=True)
+            except Exception as exc:
+                st.error(f"Mission Operations crashed: {exc}")
+                import traceback
+                st.code(traceback.format_exc())
         st.stop()
 
 with main_col:
@@ -1178,8 +828,8 @@ with main_col:
                 import traceback
                 st.code(traceback.format_exc())
 
-    results_tab, analytics_inner_tab, orbit_inner_tab, mission_inner_tab = st.tabs(
-        ["Results", "Analytics", "Orbit Viz", "Mission Operations"]
+    mission_inner_tab, results_tab, analytics_inner_tab, orbit_inner_tab = st.tabs(
+        ["Mission Operations", "Results", "Analytics", "Orbit Viz"]
     )
 
     with results_tab:
