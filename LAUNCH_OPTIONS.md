@@ -1,5 +1,8 @@
 # Emulator Launch Cheat Sheet
 
+Canonical source of truth:
+- `satellite_HIL/emulator/OPERATIONS_LAUNCH_LOGGING.md`
+
 This is a copy-paste command guide for launching the Satlyt HIL emulator stack.
 
 Assumptions:
@@ -136,4 +139,3 @@ GET  http://127.0.0.1:8000/mission/status
 GET  http://127.0.0.1:8000/telemetry
 GET  http://127.0.0.1:8000/mission/ui
 ```
-

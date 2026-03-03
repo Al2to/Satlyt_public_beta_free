@@ -1,7 +1,8 @@
 # Satellite HIL Emulator
 Emulates a constellation of satellites exchanging packets over time-varying links. A central emulator (CEN) streams "truth" data from an Orbital Ephemeris File (OEF), node agents react to it, forward packets, and log routing/ML data for analysis.
 
-Quick command reference: `../../LAUNCH_OPTIONS.md`
+Canonical launch/logging runbook: `OPERATIONS_LAUNCH_LOGGING.md`
+Quick command reference (root-level): `../../LAUNCH_OPTIONS.md`
 ## What's Here
 - `cen_server.py` - aiohttp server that streams OEF ticks over WebSocket, accepts REST heartbeats/telemetry, and relays packets between nodes with delay/loss models.
 - `node_agent.py` - per-satellite process: consumes truth ticks, buffers/forwards packets, elects a leader, pushes telemetry, and logs routing decisions.
