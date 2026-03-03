@@ -8,7 +8,8 @@
 
 ## Pi HIL Bring-up and Stability
 - [x] **Pi node connectivity stable**: Pi reaches CEN `/status`, registers, heartbeats, and stays connected for a sustained run.
-- [ ] **HAL timing instrumentation added**: Log monotonic tick timing, control-loop latency, and missed tick count.
+- [x] **HAL timing instrumentation added**: Log monotonic tick timing, control-loop latency, and missed tick count.
+  Why checked: `node_agent.py` now tracks monotonic tick delta/jitter, missed tick and overrun counters, and control-loop latency (including p95/p99 in telemetry) and writes per-tick timing logs to `sat-XX_tick_timing_log.csv`.
 - [ ] **HAL sync validated**: Verify behavior under slow and fast tick presets with no unsafe motion behavior.
 - [ ] **Pi thermal/inference soak test**: Run sustained ML inference and record CPU, temp, throttling, and p95/p99 latency.
 

@@ -3,11 +3,13 @@ import aiohttp
 import json
 import random
 import os
+import csv
 from buffer import PacketBuffer
 from routing import RoutingService
 from logger import PacketLogger
 import time
 import numpy as np
+from datetime import datetime
 
 try:
     import psutil
@@ -167,6 +169,22 @@ class NodeAgent:
         self.delivery_hops_sum = 0.0
         self.delivery_hops_count = 0
         self.drop_reasons = {}
+        # Tick/loop timing instrumentation for HIL stability validation.
+        try:
+            self.tick_expected_s = float(os.getenv("SAT_HIL_EXPECTED_TICK_S", "1.0"))
+        except Exception:
+            self.tick_expected_s = 1.0
+        if self.tick_expected_s <= 0:
+            self.tick_expected_s = 1.0
+        self.last_tick_mono = None
+        self.last_tick_dt_s = None
+        self.last_tick_jitter_s = None
+        self.tick_missed_count = 0
+        self.tick_overrun_count = 0
+        self.control_loop_latency_ms = None
+        self.control_loop_samples_ms: list[float] = []
+        self.tick_timing_log_path = f"{self.node_id}_tick_timing_log.csv"
+        self._tick_timing_header_written = False
 
     def _build_hw_adapter(self, use_hal, hal_mode):
         if not use_hal:
@@ -199,6 +217,61 @@ class NodeAgent:
         if force_hal_stop:
             self.hal_mode = "stop"
         print(f"[{self.node_id}] SAFE FALLBACK activated: {reason_text}")
+
+    def _parse_tick_timestamp(self, raw_ts):
+        if raw_ts is None:
+            return None
+        try:
+            return datetime.fromisoformat(str(raw_ts).replace("Z", "+00:00"))
+        except Exception:
+            return None
+
+    def _update_tick_timing(self):
+        now_mono = time.monotonic()
+        if self.last_tick_mono is not None:
+            dt_s = float(now_mono - self.last_tick_mono)
+            self.last_tick_dt_s = dt_s
+            self.last_tick_jitter_s = abs(dt_s - self.tick_expected_s)
+            if dt_s > (1.5 * self.tick_expected_s):
+                missed = int(dt_s // self.tick_expected_s) - 1
+                if missed > 0:
+                    self.tick_missed_count += missed
+        self.last_tick_mono = now_mono
+
+    def _append_tick_timing_log(self, tick_timestamp):
+        try:
+            write_header = (not self._tick_timing_header_written) and (not os.path.exists(self.tick_timing_log_path))
+            with open(self.tick_timing_log_path, "a", newline="", encoding="utf-8") as f:
+                fieldnames = [
+                    "ts_wall",
+                    "node_id",
+                    "tick_timestamp",
+                    "tick_expected_s",
+                    "tick_dt_s",
+                    "tick_jitter_s",
+                    "tick_missed_count",
+                    "tick_overrun_count",
+                    "control_loop_latency_ms",
+                ]
+                writer = csv.DictWriter(f, fieldnames=fieldnames)
+                if write_header:
+                    writer.writeheader()
+                writer.writerow(
+                    {
+                        "ts_wall": time.time(),
+                        "node_id": self.node_id,
+                        "tick_timestamp": tick_timestamp,
+                        "tick_expected_s": self.tick_expected_s,
+                        "tick_dt_s": self.last_tick_dt_s,
+                        "tick_jitter_s": self.last_tick_jitter_s,
+                        "tick_missed_count": self.tick_missed_count,
+                        "tick_overrun_count": self.tick_overrun_count,
+                        "control_loop_latency_ms": self.control_loop_latency_ms,
+                    }
+                )
+            self._tick_timing_header_written = True
+        except Exception:
+            pass
 
     def set_routing_mode(self, mode):
         mode = str(mode).strip()
@@ -288,6 +361,8 @@ class NodeAgent:
             await asyncio.sleep(max(0.2, float(self.heartbeat_interval_s)))
 
     async def handle_tick(self, tick):
+        loop_start = time.perf_counter()
+        self._update_tick_timing()
         timestamp = tick.get('timestamp', '?')
         print(f"[{self.node_id}] tick t={timestamp}, contacts={len(self.contacts)}, vehicles={len(self.vehicles)}")
         """Process truth tick from CEN and send packets to contact partners."""
@@ -319,6 +394,13 @@ class NodeAgent:
 
         # --- Resource Telemetry to CEN ---
         self.update_resource_state()   # You already added this earlier
+        loop_ms = (time.perf_counter() - loop_start) * 1000.0
+        self.control_loop_latency_ms = loop_ms
+        self.control_loop_samples_ms.append(loop_ms)
+        if len(self.control_loop_samples_ms) > 500:
+            self.control_loop_samples_ms = self.control_loop_samples_ms[-500:]
+        if loop_ms > (self.tick_expected_s * 1000.0):
+            self.tick_overrun_count += 1
 
         telemetry = {
             "type": "telemetry",
@@ -347,6 +429,20 @@ class NodeAgent:
             "safe_fallback_active": self.safe_fallback_active,
             "safe_fallback_reason": self.safe_fallback_reason,
             "heartbeat_interval_s": self.heartbeat_interval_s,
+            "tick_expected_s": self.tick_expected_s,
+            "tick_dt_s": self.last_tick_dt_s,
+            "tick_jitter_s": self.last_tick_jitter_s,
+            "tick_missed_count": self.tick_missed_count,
+            "tick_overrun_count": self.tick_overrun_count,
+            "control_loop_latency_ms": self.control_loop_latency_ms,
+            "control_loop_p95_ms": (
+                float(np.percentile(np.array(self.control_loop_samples_ms, dtype=float), 95))
+                if self.control_loop_samples_ms else None
+            ),
+            "control_loop_p99_ms": (
+                float(np.percentile(np.array(self.control_loop_samples_ms, dtype=float), 99))
+                if self.control_loop_samples_ms else None
+            ),
             "delivered_count": self.delivered_count,
             "drop_count": self.drop_count,
             "avg_delivery_latency_s": (
@@ -359,6 +455,8 @@ class NodeAgent:
             ),
             "drop_reasons": self.drop_reasons,
         }
+
+        self._append_tick_timing_log(timestamp)
 
         await self.ws.send_str(json.dumps(telemetry))
 
