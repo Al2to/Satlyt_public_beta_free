@@ -33,6 +33,16 @@ NUMERIC_FEATURES = [
     "delay_s", "snr_dB", "time_to_next_down_s"
 ]
 
+# Extended feature set (Phase 1 upgrades: derived + temporal + neighborhood)
+NUMERIC_FEATURES_EXTENDED = NUMERIC_FEATURES + [
+    # Advanced derived features
+    "snr_weighted_dist", "resource_efficiency", "link_urgency", "hop_distance_ratio",
+    # Temporal features (require multi-tick context)
+    "dst_velocity", "cand_cpu_ema", "cand_queue_ema", "queue_accel",
+    # Neighborhood features
+    "nbr_avg_cpu", "nbr_avg_queue", "nbr_count", "cpu_vs_nbr", "queue_vs_nbr",
+]
+
 # Model hyperparameters
 MLP_HIDDEN_DIMS = [64, 32, 16]
 MLP_DROPOUT = 0.2

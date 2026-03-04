@@ -16,7 +16,9 @@ from .config import (
     MLP_HIDDEN_DIMS, MLP_DROPOUT, LEARNING_RATE, BATCH_SIZE,
     MAX_EPOCHS, EARLY_STOP_PATIENCE, MODEL_PATH, TRAIN_REPORT_PATH
 )
-from .feature_engineering import FeatureScaler, add_derived_features
+from .feature_engineering import (
+    FeatureScaler, add_derived_features, add_temporal_features, add_neighborhood_features,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -102,9 +104,16 @@ class LearnedRanker:
         logger.info(f"Initialized LearnedRanker on {self.device}")
 
     def _prepare_data(self, df: pd.DataFrame, scaler: Optional[FeatureScaler] = None,
-                     fit_scaler: bool = False) -> tuple:
+                     fit_scaler: bool = False, use_extended: bool = False) -> tuple:
         """
         Prepare data for training/inference.
+
+        Args:
+            df: Input DataFrame
+            scaler: Optional pre-fitted scaler
+            fit_scaler: Whether to fit the scaler
+            use_extended: If True, apply temporal + neighborhood features
+                          and use NUMERIC_FEATURES_EXTENDED
 
         Returns:
             (X_scaled, y, group_ids, scaler)
@@ -112,12 +121,21 @@ class LearnedRanker:
         # Add derived features
         df = add_derived_features(df)
 
+        # Phase 1 extended features
+        if use_extended:
+            from .config import NUMERIC_FEATURES_EXTENDED
+            df = add_temporal_features(df)
+            df = add_neighborhood_features(df)
+            feature_cols = NUMERIC_FEATURES_EXTENDED
+        else:
+            feature_cols = None  # Uses default NUMERIC_FEATURES
+
         # Extract features
         if scaler is None:
             scaler = FeatureScaler()
 
         if fit_scaler:
-            X_scaled = scaler.fit_transform(df)
+            X_scaled = scaler.fit_transform(df, feature_cols=feature_cols)
         else:
             X_scaled = scaler.transform(df)
 

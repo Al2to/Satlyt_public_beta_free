@@ -9,7 +9,7 @@ from typing import Optional, List
 from sklearn.preprocessing import StandardScaler
 import logging
 
-from .config import NUMERIC_FEATURES, SCALER_PATH
+from .config import NUMERIC_FEATURES, NUMERIC_FEATURES_EXTENDED, SCALER_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +26,7 @@ def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     """
     df = df.copy()
 
+    # --- Original derived features ---
     # Progress metric: positive means candidate is closer to destination
     df['delta_dst_km'] = df['self_to_dst_km'] - df['cand_to_dst_km']
 
@@ -35,6 +36,102 @@ def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     # Relative resource metrics
     df['cpu_load_diff'] = df['cand_cpu_load'] - df['self_cpu_load']
     df['queue_diff'] = df['cand_compute_queue'] - df['self_compute_queue']
+
+    # --- Phase 1: Advanced derived features ---
+
+    # 1. SNR-weighted distance: combines link quality with proximity
+    snr_linear = 10.0 ** (df['snr_dB'].clip(lower=-20, upper=60) / 10.0)
+    df['snr_weighted_dist'] = df['cand_to_dst_km'] / snr_linear.clip(lower=1e-6)
+
+    # 2. Resource efficiency score: composite health indicator
+    df['resource_efficiency'] = (
+        (1.0 - df['cand_cpu_load'].clip(0, 1))
+        * (1.0 - df['cand_health_bad'].clip(0, 1))
+        * (1.0 / (1.0 + df['cand_compute_queue'].clip(lower=0)))
+    )
+
+    # 3. Link urgency: ratio of time-to-next-downlink to delay
+    df['link_urgency'] = df['delay_s'] / df['time_to_next_down_s'].clip(lower=1e-3)
+
+    # 4. Hop distance ratio: how far this hop covers relative to remaining distance
+    df['hop_distance_ratio'] = df['src_to_cand_km'] / df['cand_to_dst_km'].clip(lower=1e-3)
+
+    return df
+
+
+def add_temporal_features(df: pd.DataFrame, ema_alpha: float = 0.3) -> pd.DataFrame:
+    """
+    Add temporal features that require multi-tick context.
+    This function should be called on an episode-level DataFrame
+    (i.e., containing multiple tick_idx values) for meaningful results.
+
+    Args:
+        df: Episode-level DataFrame sorted by tick_idx
+        ema_alpha: Smoothing factor for EMA (higher = more weight on recent)
+
+    Returns:
+        DataFrame with temporal features added
+    """
+    df = df.copy()
+
+    if 'tick_idx' not in df.columns:
+        logger.warning("No tick_idx column found; skipping temporal features.")
+        return df
+
+    # Sort to ensure temporal ordering
+    df = df.sort_values(['episode', 'candidate', 'tick_idx']).reset_index(drop=True)
+
+    group_cols = ['episode', 'candidate']
+
+    # 1. Distance velocity: d(cand_to_dst_km) / d(tick_idx)
+    df['dst_velocity'] = df.groupby(group_cols)['cand_to_dst_km'].diff().fillna(0.0)
+
+    # 2. EMA of candidate CPU load (smoothed trend)
+    df['cand_cpu_ema'] = (
+        df.groupby(group_cols)['cand_cpu_load']
+        .transform(lambda s: s.ewm(alpha=ema_alpha, adjust=False).mean())
+    )
+
+    # 3. EMA of candidate compute queue
+    df['cand_queue_ema'] = (
+        df.groupby(group_cols)['cand_compute_queue']
+        .transform(lambda s: s.ewm(alpha=ema_alpha, adjust=False).mean())
+    )
+
+    # 4. Queue acceleration: how fast the queue is changing
+    df['queue_accel'] = df.groupby(group_cols)['cand_compute_queue'].diff().fillna(0.0)
+
+    return df
+
+
+def add_neighborhood_features(df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Add neighborhood-aggregate features per tick.
+    Computes average load and queue across all candidates reachable
+    from the same source node at the same tick.
+
+    Args:
+        df: DataFrame with tick_idx, episode, src columns
+
+    Returns:
+        DataFrame with neighborhood features
+    """
+    df = df.copy()
+
+    if 'tick_idx' not in df.columns or 'src' not in df.columns:
+        logger.warning("Missing tick_idx or src column; skipping neighborhood features.")
+        return df
+
+    group_cols = ['episode', 'tick_idx', 'src']
+
+    # Neighborhood mean CPU load (all candidates visible from src at this tick)
+    df['nbr_avg_cpu'] = df.groupby(group_cols)['cand_cpu_load'].transform('mean')
+    df['nbr_avg_queue'] = df.groupby(group_cols)['cand_compute_queue'].transform('mean')
+    df['nbr_count'] = df.groupby(group_cols)['candidate'].transform('count')
+
+    # How candidate compares to its neighborhood
+    df['cpu_vs_nbr'] = df['cand_cpu_load'] - df['nbr_avg_cpu']
+    df['queue_vs_nbr'] = df['cand_compute_queue'] - df['nbr_avg_queue']
 
     return df
 

@@ -162,6 +162,33 @@ def load_partition(episode: int, cache_dir: Path = CACHE_DIR) -> pd.DataFrame:
     return df
 
 
+def load_partition_enriched(episode: int, cache_dir: Path = CACHE_DIR) -> pd.DataFrame:
+    """
+    Load a single episode and apply all Phase 1 feature engineering.
+    
+    This adds derived, temporal, and neighborhood features on top of
+    the raw partition data. Use this when training with
+    NUMERIC_FEATURES_EXTENDED.
+
+    Args:
+        episode: Episode number to load
+        cache_dir: Directory containing Parquet files
+
+    Returns:
+        DataFrame with all Phase 1 features computed
+    """
+    from .feature_engineering import (
+        add_derived_features, add_temporal_features, add_neighborhood_features,
+    )
+
+    df = load_partition(episode, cache_dir)
+    df = add_derived_features(df)
+    df = add_temporal_features(df)
+    df = add_neighborhood_features(df)
+    logger.info(f"Enriched episode {episode}: {len(df.columns)} columns")
+    return df
+
+
 def get_episodes(cache_dir: Path = CACHE_DIR) -> List[int]:
     """
     Get list of available episodes from cache.

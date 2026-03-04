@@ -3,6 +3,7 @@ Train learned ranker model.
 
 Usage:
     python scripts/train_ranker.py [--cache-dir DIR] [--train-episodes EPISODES] [--val-episodes EPISODES]
+    python scripts/train_ranker.py --use-extended-features  # Train with Phase 1 extended features
 """
 import sys
 from pathlib import Path
@@ -14,7 +15,7 @@ import argparse
 import logging
 import pandas as pd
 from core.config import CACHE_DIR, MODEL_PATH, SCALER_PATH
-from core.data_loader import load_partition, sample_decision_groups
+from core.data_loader import load_partition, load_partition_enriched, sample_decision_groups
 from core.learned_ranker import LearnedRanker, save_train_report
 from core.feature_engineering import FeatureScaler
 
@@ -36,12 +37,19 @@ def main():
                        help='Output path for model')
     parser.add_argument('--scaler-path', type=Path, default=SCALER_PATH,
                        help='Output path for scaler')
+    parser.add_argument('--use-extended-features', action='store_true',
+                       help='Use Phase 1 extended features (temporal + neighborhood)')
 
     args = parser.parse_args()
 
     logger.info("=" * 80)
     logger.info("SATELLITE ROUTING RANKER TRAINING")
+    if args.use_extended_features:
+        logger.info("  >> Using EXTENDED feature set (Phase 1)")
     logger.info("=" * 80)
+
+    # Select data loader based on feature mode
+    loader_fn = load_partition_enriched if args.use_extended_features else load_partition
 
     # Parse episode lists
     train_episodes = [int(e.strip()) for e in args.train_episodes.split(',')]
@@ -54,7 +62,7 @@ def main():
     logger.info(f"\nLoading training data...")
     train_dfs = []
     for episode in train_episodes:
-        df = load_partition(episode, args.cache_dir)
+        df = loader_fn(episode, args.cache_dir)
         df = sample_decision_groups(df, frac=args.sample_frac, random_state=42)
         train_dfs.append(df)
         logger.info(f"  Episode {episode}: {len(df):,} rows")
@@ -66,7 +74,7 @@ def main():
     logger.info(f"\nLoading validation data...")
     val_dfs = []
     for episode in val_episodes:
-        df = load_partition(episode, args.cache_dir)
+        df = loader_fn(episode, args.cache_dir)
         df = sample_decision_groups(df, frac=args.sample_frac, random_state=42)
         val_dfs.append(df)
         logger.info(f"  Episode {episode}: {len(df):,} rows")
@@ -115,3 +123,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
