@@ -1,1 +1,0 @@
-pkt_id,src,dst,path,hops,created_at,delivered_at,latency_s,was_ml_routing
