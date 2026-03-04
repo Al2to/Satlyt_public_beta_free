@@ -1,0 +1,15 @@
+{
+  "template_name": "same_plane",
+  "description": "All satellites in one orbital plane and same direction.",
+  "output_name": "pack_same_plane.json",
+  "generator": {
+    "sat_count": 5,
+    "duration_s": 3600,
+    "step_s": 30,
+    "altitude_km": 550.0,
+    "contact_cutoff_km": 1500.0,
+    "planes": 1,
+    "inclination_deg": 53.0
+  }
+}
+

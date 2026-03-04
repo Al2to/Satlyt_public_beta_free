@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mission Control</title>
+    <style>
+      :root {
+        --bg: #0e1116;
+        --panel: #151a21;
+        --text: #e6e6e6;
+        --muted: #9aa4b2;
+        --accent: #55c2ff;
+        --danger: #ff6b6b;
+        --ok: #7ee081;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: "Space Grotesk", "Segoe UI", sans-serif;
+        background: radial-gradient(1200px 600px at 20% -10%, #1b2430 0%, var(--bg) 60%);
+        color: var(--text);
+      }
+      .wrap { max-width: 980px; margin: 32px auto; padding: 0 16px; }
+      h1 { font-weight: 600; margin: 0 0 12px; }
+      .sub { color: var(--muted); margin-bottom: 24px; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+      .card {
+        background: var(--panel);
+        border: 1px solid #202633;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      }
+      .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+      .value { font-size: 20px; margin-top: 6px; }
+      .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+      button {
+        background: #1f2a36;
+        color: var(--text);
+        border: 1px solid #2a3340;
+        border-radius: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+      }
+      button.primary { border-color: var(--accent); }
+      button.danger { border-color: var(--danger); color: var(--danger); }
+      input {
+        background: #0f131a;
+        color: var(--text);
+        border: 1px solid #2a3340;
+        border-radius: 8px;
+        padding: 8px 10px;
+      }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; }
+      .ok { background: rgba(126, 224, 129, 0.2); color: var(--ok); }
+      .bad { background: rgba(255, 107, 107, 0.2); color: var(--danger); }
+      pre { white-space: pre-wrap; color: var(--muted); font-size: 12px; }
+      .footer { color: var(--muted); font-size: 12px; margin-top: 20px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>Mission Control</h1>
+      <div class="sub">CEN server dashboard</div>
+
+      <div class="grid" id="status-grid">
+        <div class="card" id="status-card">
+          <div class="label">Status</div>
+          <div class="value" id="running">-</div>
+          <div class="row">
+            <span class="pill" id="running-pill">-</span>
+          </div>
+        </div>
+        <div class="card" id="tick-card">
+          <div class="label">Tick Interval (s)</div>
+          <div class="value" id="tick-interval">-</div>
+          <div class="label" style="margin-top:8px;">Seed</div>
+          <div class="value" id="current-seed">-</div>
+          <div class="label" style="margin-top:8px;">Routing Mode</div>
+          <div class="value" id="current-routing-mode">-</div>
+        </div>
+        <div class="card" id="oef-card">
+          <div class="label">OEF</div>
+          <div class="value" id="oef-len">-</div>
+          <div class="label" style="margin-top:8px;">Tick Index</div>
+          <div class="value" id="tick-index">-</div>
+        </div>
+        <div class="card" id="leader-card">
+          <div class="label">Leader</div>
+          <div class="value" id="leader">-</div>
+        </div>
+      </div>
+
+      <div class="card" id="controls-card" style="margin-top:16px;">
+        <div class="label">Controls</div>
+        <div class="controls" style="margin-top:10px;">
+          <button class="primary" onclick="cmd('start')">Start</button>
+          <button class="danger" onclick="cmd('stop')">Stop</button>
+          <button onclick="cmd('reset')">Reset</button>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <input id="tick-input" type="number" step="0.1" min="0.1" placeholder="tick interval (s)" />
+          <button onclick="setTick()">Set Tick Interval</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input id="seed-input" type="number" step="1" placeholder="seed (e.g. 42)" />
+          <button onclick="setSeed()">Set Seed</button>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <select id="routing-mode-input" style="background:#0f131a;color:var(--text);border:1px solid #2a3340;border-radius:8px;padding:8px 10px;">
+            <option value="heuristic">heuristic</option>
+            <option value="ml_shadow">ml_shadow</option>
+            <option value="ml_live">ml_live</option>
+          </select>
+          <button onclick="setRoutingMode()">Set Routing Mode</button>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <input id="oef-input" type="text" placeholder="OEF path (e.g. contacts_5sat_intermittent_1500km.json)" size="50" />
+          <button onclick="loadScenario()">Load Scenario</button>
+        </div>
+      </div>
+
+      <div class="card" id="scenario-builder-card" style="margin-top:16px;">
+        <div class="label">Scenario Builder</div>
+        <div class="row" style="margin-top:12px;">
+          <label class="label" for="gen-name">File Name</label>
+          <input id="gen-name" type="text" value="generated_scenario.json" placeholder="generated_scenario.json" />
+          <label class="label" for="gen-sat-count">Satellites</label>
+          <input id="gen-sat-count" type="number" min="2" value="5" placeholder="5" />
+          <label class="label" for="gen-planes">Planes</label>
+          <input id="gen-planes" type="number" min="1" value="1" placeholder="1" />
+          <label class="label" for="gen-inclination">Inclination (deg)</label>
+          <input id="gen-inclination" type="number" step="1" value="53" placeholder="53" />
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <label class="label" for="gen-duration">Duration (s)</label>
+          <input id="gen-duration" type="number" min="60" value="3600" placeholder="3600" />
+          <label class="label" for="gen-step">Step (s)</label>
+          <input id="gen-step" type="number" min="1" value="30" placeholder="30" />
+          <label class="label" for="gen-altitude">Altitude (km)</label>
+          <input id="gen-altitude" type="number" min="100" value="550" placeholder="550" />
+          <label class="label" for="gen-cutoff">Contact Cutoff (km)</label>
+          <input id="gen-cutoff" type="number" min="100" value="1500" placeholder="1500" />
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <label style="color:var(--muted); font-size:12px;">
+            <input id="gen-auto-load" type="checkbox" checked /> auto load after generate
+          </label>
+          <button class="primary" onclick="generateScenario()">Generate JSON</button>
+        </div>
+        <div id="gen-msg" class="label" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card" id="raw-status-card" style="margin-top:16px;">
+        <div class="label">Raw Status</div>
+        <pre id="raw">-</pre>
+      </div>
+
+      <div class="card" id="handoff-card" style="margin-top:16px;">
+        <div class="label">Node Handoff</div>
+        <div id="handoff-table" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card" id="stats-card" style="margin-top:16px;">
+        <div class="label">Stats</div>
+        <div id="stats-overall" class="row" style="margin-top:10px; gap:16px;"></div>
+        <div id="stats-table" style="margin-top:12px;"></div>
+        <div class="label" style="margin-top:12px;">Flow Matrix (src -> dst)</div>
+        <div id="flow-table" style="margin-top:8px;"></div>
+        <div class="label" style="margin-top:12px;">Source Destination Skew</div>
+        <div id="skew-table" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card" id="orbit-card" style="margin-top:16px;">
+        <div class="label">Orbit View (XY Projection)</div>
+        <canvas id="orbit-canvas" width="920" height="420" style="width:100%; height:auto; border:1px solid #2a3340; border-radius:8px; margin-top:10px;"></canvas>
+      </div>
+
+      <div class="card" id="slm-card" style="margin-top:16px;">
+        <div class="label">SLM Jobs</div>
+        <div class="row" style="margin-top:12px;">
+          <input id="slm-src" type="text" value="sat-01" placeholder="Source node" />
+          <input id="slm-dst" type="text" value="sat-02" placeholder="Destination node" />
+          <input id="slm-file" type="file" />
+          <button onclick="submitSlmJob()">Upload + Route</button>
+        </div>
+        <div id="slm-msg" class="label" style="margin-top:10px;"></div>
+        <div id="slm-jobs-table" style="margin-top:12px;"></div>
+        <div class="label" style="margin-top:12px;">Selected Job Result</div>
+        <pre id="slm-job-detail">-</pre>
+      </div>
+
+      <div class="footer" id="footer-text">Auto-refreshes every 1s. Base URL: same host as this page.</div>
+    </div>
+
+    <script>
+      const queryParams = new URLSearchParams(window.location.search);
+      const uiMode = queryParams.get("mode") || "full";
+
+      function hideById(id) {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+      }
+
+      function applyMode() {
+        if (uiMode !== "addons") return;
+        hideById("status-grid");
+        hideById("controls-card");
+        hideById("scenario-builder-card");
+        hideById("raw-status-card");
+        hideById("handoff-card");
+        hideById("stats-card");
+        hideById("slm-card");
+        const footer = document.getElementById("footer-text");
+        if (footer) {
+          footer.textContent = "Add-ons mode: Orbit visualization only.";
+        }
+      }
+
+      async function fetchStatus() {
+        const r = await fetch("/mission/status");
+        const data = await r.json();
+        document.getElementById("running").textContent = data.running ? "RUNNING" : "STOPPED";
+        const pill = document.getElementById("running-pill");
+        pill.textContent = data.running ? "active" : "paused";
+        pill.className = "pill " + (data.running ? "ok" : "bad");
+        document.getElementById("tick-interval").textContent = data.tick_interval_s;
+        document.getElementById("current-seed").textContent = (data.current_seed === null || data.current_seed === undefined) ? "-" : data.current_seed;
+        document.getElementById("current-routing-mode").textContent = data.current_routing_mode || "-";
+        if (data.current_routing_mode) {
+          document.getElementById("routing-mode-input").value = data.current_routing_mode;
+        }
+        document.getElementById("oef-len").textContent = data.oef_len;
+        document.getElementById("tick-index").textContent = data.tick_index;
+        document.getElementById("leader").textContent = data.current_leader || "-";
+        document.getElementById("raw").textContent = JSON.stringify(data, null, 2);
+
+        const handoff = data.handoff || {};
+        const rows = Object.entries(handoff).map(([node, info]) => {
+          const sessions = (info.sessions || []).map((s) => {
+            return `${s.kind}${s.active ? " (active)" : " (standby)"}`;
+          }).join(", ");
+          return `
+            <tr>
+              <td>${node}</td>
+              <td>${info.active_kind || "-"}</td>
+              <td>${fmt(info.session_count)}</td>
+              <td>${sessions || "-"}</td>
+            </tr>
+          `;
+        }).join("");
+        document.getElementById("handoff-table").innerHTML = `
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left; color: var(--muted); font-size:12px;">
+                <th>Node</th>
+                <th>Active Kind</th>
+                <th>Sessions</th>
+                <th>Session Detail</th>
+              </tr>
+            </thead>
+            <tbody>${rows || "<tr><td colspan='4'>No registered sessions yet</td></tr>"}</tbody>
+          </table>
+        `;
+      }
+
+      async function cmd(name) {
+        await fetch(`/mission/${name}`, { method: "POST" });
+        await fetchStatus();
+      }
+
+      async function setTick() {
+        const v = parseFloat(document.getElementById("tick-input").value);
+        if (!v || v <= 0) return;
+        await fetch("/mission/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ tick_interval_s: v })
+        });
+        await fetchStatus();
+      }
+
+      async function setSeed() {
+        const raw = document.getElementById("seed-input").value;
+        if (raw === "") return;
+        await fetch("/mission/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ seed: parseInt(raw, 10) })
+        });
+        await fetchStatus();
+      }
+
+      async function setRoutingMode() {
+        const mode = document.getElementById("routing-mode-input").value;
+        await fetch("/mission/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ routing_mode: mode })
+        });
+        await fetchStatus();
+      }
+
+      async function loadScenario() {
+        const path = document.getElementById("oef-input").value.trim();
+        if (!path) return;
+        await fetch("/mission/load_scenario", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path })
+        });
+        await fetchStatus();
+      }
+
+      async function generateScenario() {
+        const body = {
+          name: document.getElementById("gen-name").value.trim(),
+          sat_count: parseInt(document.getElementById("gen-sat-count").value, 10),
+          planes: parseInt(document.getElementById("gen-planes").value, 10),
+          inclination_deg: parseFloat(document.getElementById("gen-inclination").value),
+          duration_s: parseInt(document.getElementById("gen-duration").value, 10),
+          step_s: parseInt(document.getElementById("gen-step").value, 10),
+          altitude_km: parseFloat(document.getElementById("gen-altitude").value),
+          contact_cutoff_km: parseFloat(document.getElementById("gen-cutoff").value),
+          auto_load: document.getElementById("gen-auto-load").checked,
+        };
+        const msg = document.getElementById("gen-msg");
+        const r = await fetch("/mission/generate_scenario", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const out = await r.json();
+        if (!r.ok) {
+          msg.textContent = `error: ${out.reason || r.status}`;
+          return;
+        }
+        msg.textContent = `generated ${out.generated_path} (${out.ticks} ticks)`;
+        document.getElementById("oef-input").value = out.generated_path;
+        await fetchStatus();
+        await fetchOrbits();
+      }
+
+      function fmt(v) {
+        if (v === null || v === undefined) return "-";
+        if (typeof v === "number") return Number.isFinite(v) ? v.toFixed(3) : "-";
+        return v;
+      }
+
+      async function fetchStats() {
+        const r = await fetch("/mission/stats");
+        const data = await r.json();
+        const overall = data.overall || {};
+        document.getElementById("stats-overall").innerHTML = `
+          <span><span class="label">Deliveries</span> <span class="value">${fmt(overall.deliveries)}</span></span>
+          <span><span class="label">Drops</span> <span class="value">${fmt(overall.drops)}</span></span>
+          <span><span class="label">Avg Latency (s)</span> <span class="value">${fmt(overall.avg_latency_s)}</span></span>
+          <span><span class="label">Avg Hops</span> <span class="value">${fmt(overall.avg_hops)}</span></span>
+        `;
+
+        const rows = Object.entries(data.per_node || {}).map(([node, s]) => {
+          return `
+            <tr>
+              <td>${node}</td>
+              <td>${fmt(s.deliveries)}</td>
+              <td>${fmt(s.drops)}</td>
+              <td>${fmt(s.avg_latency_s)}</td>
+              <td>${fmt(s.avg_hops)}</td>
+              <td>${s.top_reason || "-"}</td>
+            </tr>`;
+        }).join("");
+
+        document.getElementById("stats-table").innerHTML = `
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left; color: var(--muted); font-size:12px;">
+                <th>Node</th>
+                <th>Deliveries</th>
+                <th>Drops</th>
+                <th>Avg Latency (s)</th>
+                <th>Avg Hops</th>
+                <th>Top Drop Reason</th>
+              </tr>
+            </thead>
+            <tbody>${rows || "<tr><td colspan='6'>No data yet</td></tr>"}</tbody>
+          </table>
+        `;
+
+        const flowRows = (data.flow_matrix || []).slice(0, 20).map((f) => `
+          <tr>
+            <td>${f.src}</td>
+            <td>${f.dst}</td>
+            <td>${fmt(f.total)}</td>
+            <td>${fmt(f.deliveries)}</td>
+            <td>${fmt(f.drops)}</td>
+            <td>${f.delivery_rate == null ? "-" : (f.delivery_rate * 100).toFixed(1) + "%"}</td>
+            <td>${fmt(f.avg_latency_s)}</td>
+            <td>${fmt(f.avg_hops)}</td>
+            <td>${fmt(f.current_distance_km)}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("flow-table").innerHTML = `
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left; color: var(--muted); font-size:12px;">
+                <th>Src</th>
+                <th>Dst</th>
+                <th>Total</th>
+                <th>Delivered</th>
+                <th>Dropped</th>
+                <th>Delivery %</th>
+                <th>Avg Latency (s)</th>
+                <th>Avg Hops</th>
+                <th>Current Dist (km)</th>
+              </tr>
+            </thead>
+            <tbody>${flowRows || "<tr><td colspan='9'>No flow data yet</td></tr>"}</tbody>
+          </table>
+        `;
+
+        const skewRows = (data.source_skew || []).map((s) => `
+          <tr>
+            <td>${s.src}</td>
+            <td>${fmt(s.sent_total)}</td>
+            <td>${s.top_dst || "-"}</td>
+            <td>${fmt(s.top_dst_count)}</td>
+            <td>${s.top_dst_share == null ? "-" : (s.top_dst_share * 100).toFixed(1) + "%"}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("skew-table").innerHTML = `
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left; color: var(--muted); font-size:12px;">
+                <th>Source</th>
+                <th>Total Sent</th>
+                <th>Top Destination</th>
+                <th>Top Dst Count</th>
+                <th>Top Dst Share</th>
+              </tr>
+            </thead>
+            <tbody>${skewRows || "<tr><td colspan='5'>No source skew data yet</td></tr>"}</tbody>
+          </table>
+        `;
+      }
+
+      function arrayBufferToBase64(buffer) {
+        let binary = "";
+        const bytes = new Uint8Array(buffer);
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          const slice = bytes.subarray(i, i + chunk);
+          binary += String.fromCharCode.apply(null, slice);
+        }
+        return btoa(binary);
+      }
+
+      async function submitSlmJob() {
+        const src = document.getElementById("slm-src").value.trim();
+        const dst = document.getElementById("slm-dst").value.trim();
+        const fileInput = document.getElementById("slm-file");
+        const file = fileInput.files && fileInput.files[0];
+        const msg = document.getElementById("slm-msg");
+        if (!src || !dst || !file) {
+          msg.textContent = "src, dst, and file are required";
+          return;
+        }
+        const buf = await file.arrayBuffer();
+        const content_b64 = arrayBufferToBase64(buf);
+        const body = {
+          src_node: src,
+          dst_node: dst,
+          filename: file.name,
+          mime_type: file.type || "application/octet-stream",
+          content_b64,
+        };
+        const r = await fetch("/slm/jobs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const out = await r.json();
+        if (!r.ok) {
+          msg.textContent = `error: ${out.reason || r.status}`;
+        } else {
+          msg.textContent = `submitted job ${out.job_id} (${out.chunks_total} chunks)`;
+        }
+        await fetchSlmJobs();
+      }
+
+      async function fetchSlmJobs() {
+        const r = await fetch("/slm/jobs");
+        const data = await r.json();
+        const rows = (data.jobs || []).map((j) => `
+          <tr>
+            <td><button onclick="fetchSlmJobDetail('${j.job_id}')">${j.job_id}</button></td>
+            <td>${j.src_node}</td>
+            <td>${j.dst_node}</td>
+            <td>${j.filename}</td>
+            <td>${j.status}</td>
+            <td>${fmt(j.chunks_injected)}/${fmt(j.chunks_total)}</td>
+            <td>${j.result_node || "-"}</td>
+          </tr>
+        `).join("");
+
+        document.getElementById("slm-jobs-table").innerHTML = `
+          <table style="width:100%; border-collapse:collapse;">
+            <thead>
+              <tr style="text-align:left; color: var(--muted); font-size:12px;">
+                <th>Job</th>
+                <th>Src</th>
+                <th>Dst</th>
+                <th>File</th>
+                <th>Status</th>
+                <th>Chunks</th>
+                <th>Result Node</th>
+              </tr>
+            </thead>
+            <tbody>${rows || "<tr><td colspan='7'>No SLM jobs yet</td></tr>"}</tbody>
+          </table>
+        `;
+      }
+
+      async function fetchSlmJobDetail(jobId) {
+        const r = await fetch(`/slm/jobs/${jobId}`);
+        const data = await r.json();
+        document.getElementById("slm-job-detail").textContent = JSON.stringify(data, null, 2);
+      }
+
+      function drawOrbitView(data) {
+        const canvas = document.getElementById("orbit-canvas");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, "#0b1118");
+        bg.addColorStop(1, "#070b12");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // sparse stars
+        for (let i = 0; i < 80; i++) {
+          const sx = (i * 137) % w;
+          const sy = (i * 89) % h;
+          ctx.fillStyle = i % 7 === 0 ? "#8aa0b8" : "#5c6c7c";
+          ctx.fillRect(sx, sy, 1, 1);
+        }
+
+        const allPts = [];
+        for (const v of (data.vehicles || [])) {
+          if (Array.isArray(v.history_xy)) {
+            for (const p of v.history_xy) allPts.push(p);
+          }
+          if (Array.isArray(v.pos_km) && v.pos_km.length >= 2) {
+            allPts.push([v.pos_km[0], v.pos_km[1]]);
+          }
+        }
+        if (allPts.length === 0) {
+          ctx.fillStyle = "#9aa4b2";
+          ctx.font = "14px Space Grotesk, Segoe UI, sans-serif";
+          ctx.fillText("No orbit data yet", 20, 30);
+          return;
+        }
+
+        let maxR = 1;
+        for (const p of allPts) {
+          const r = Math.hypot(p[0], p[1]);
+          if (r > maxR) maxR = r;
+        }
+        const cx = w / 2;
+        const cy = h / 2;
+        const pad = 24;
+        const orbitRadiusPx = Math.min(w, h) / 2 - pad;
+        const scale = orbitRadiusPx / maxR;
+
+        // Earth at center (geocentric view)
+        const earthRadiusKm = 6371.0;
+        const earthRadiusPx = Math.max(14, earthRadiusKm * scale);
+        const earthGrad = ctx.createRadialGradient(cx - earthRadiusPx * 0.3, cy - earthRadiusPx * 0.3, 3, cx, cy, earthRadiusPx);
+        earthGrad.addColorStop(0, "#4fb6ff");
+        earthGrad.addColorStop(1, "#1e5f99");
+        ctx.beginPath();
+        ctx.arc(cx, cy, earthRadiusPx, 0, 2 * Math.PI);
+        ctx.fillStyle = earthGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#9ed4ff";
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
+
+        // simple orbital reference rings
+        ctx.strokeStyle = "#2a3340";
+        ctx.lineWidth = 1;
+        for (let k = 1; k <= 4; k++) {
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath();
+          ctx.arc(cx, cy, (orbitRadiusPx * k) / 4, 0, 2 * Math.PI);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1.0;
+
+        function toCanvas(pt) {
+          const x = cx + pt[0] * scale;
+          const y = cy - pt[1] * scale;
+          return [x, y];
+        }
+
+        const palette = ["#55c2ff", "#ffb347", "#7ee081", "#ff8da1", "#b19cff", "#6ce5e8", "#ffd56b"];
+
+        (data.vehicles || []).forEach((v, idx) => {
+          const color = palette[idx % palette.length];
+          const hist = Array.isArray(v.history_xy) ? v.history_xy : [];
+
+          if (hist.length > 1) {
+            ctx.beginPath();
+            const p0 = toCanvas(hist[0]);
+            ctx.moveTo(p0[0], p0[1]);
+            for (let i = 1; i < hist.length; i++) {
+              const p = toCanvas(hist[i]);
+              ctx.lineTo(p[0], p[1]);
+            }
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.globalAlpha = 1.0;
+          }
+
+          if (Array.isArray(v.pos_km) && v.pos_km.length >= 2) {
+            const p = toCanvas([v.pos_km[0], v.pos_km[1]]);
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], 4, 0, 2 * Math.PI);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.fillStyle = "#e6e6e6";
+            ctx.font = "12px Space Grotesk, Segoe UI, sans-serif";
+            ctx.fillText(v.id || "sat", p[0] + 6, p[1] - 6);
+          }
+        });
+
+        ctx.strokeStyle = "#2a3340";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(0.5, 0.5, w - 1, h - 1);
+      }
+
+      async function fetchOrbits() {
+        const r = await fetch("/mission/orbits");
+        const data = await r.json();
+        drawOrbitView(data);
+      }
+
+      applyMode();
+      if (uiMode === "addons") {
+        fetchOrbits();
+        setInterval(fetchOrbits, 1000);
+      } else {
+        fetchStatus();
+        setInterval(fetchStatus, 1000);
+        fetchStats();
+        setInterval(fetchStats, 1000);
+        fetchSlmJobs();
+        setInterval(fetchSlmJobs, 2000);
+        fetchOrbits();
+        setInterval(fetchOrbits, 1000);
+      }
+    </script>
+  </body>
+</html>

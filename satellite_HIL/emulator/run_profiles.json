@@ -1,0 +1,30 @@
+{
+  "demo": {
+    "scenario": "contacts_5sat_sameplane_1500km.json",
+    "tick_interval_s": 1.0,
+    "traffic_prob": 0.35,
+    "run_seconds": 120,
+    "node_count_cap": 5
+  },
+  "stress": {
+    "scenario": "contacts_5sat_intermittent_1500km.json",
+    "tick_interval_s": 0.5,
+    "traffic_prob": 0.7,
+    "run_seconds": 300,
+    "node_count_cap": 10
+  },
+  "long-run": {
+    "scenario": "contacts_5sat_sameplane_1500km.json",
+    "tick_interval_s": 1.0,
+    "traffic_prob": 0.45,
+    "run_seconds": 1800,
+    "node_count_cap": 10
+  },
+  "pi-safe": {
+    "scenario": "contacts_5sat_sameplane_1500km.json",
+    "tick_interval_s": 1.5,
+    "traffic_prob": 0.2,
+    "run_seconds": 300,
+    "node_count_cap": 5
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "template_name": "counter_rotating",
+  "description": "Counter-rotating path approximation from validated intermittent scenario.",
+  "output_name": "pack_counter_rotating.json",
+  "source_scenario": "contacts_5sat_intermittent_1500km.json",
+  "notes": "Current generator does not model opposite angular velocity directly, so this template copies the intermittent/counter-rotating reference scenario."
+}
+

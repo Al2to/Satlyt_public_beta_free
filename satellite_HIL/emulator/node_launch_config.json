@@ -1,0 +1,12 @@
+{
+  "node_id": "sat-01",
+  "leader": false,
+  "cen_base": "http://127.0.0.1:8000",
+  "routing_mode": "heuristic",
+  "model_path": "model/model.pt",
+  "resource_mode": "hybrid",
+  "use_hal": false,
+  "hal_mode": "stop",
+  "endpoint_kind": "software",
+  "traffic_prob": 0.35
+}

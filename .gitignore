@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# Artifacts
+artifacts/cache/*.parquet
+artifacts/*.pt
+artifacts/*.pkl
+artifacts/*.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data files (keep original, ignore cache)
+*.csv.gz
+*.parquet
+
+# Streamlit
+.streamlit/secrets.toml
+# Generated datasets (do not commit)
+artifacts/**/*.csv
+satellite_HIL/**/*.csv
+satellite_HIL/**/*.csv.gz
+satellite_HIL/emulator/PySTK/stk_all_pairs_trace.json
+satellite_HIL/Freenove_4WD_Smart_Car_Kit_for_Raspberry_Pi-master/Application/mac/mac
+satellite_HIL/Freenove_4WD_Smart_Car_Kit_for_Raspberry_Pi-master/Application/windows/windows.exe

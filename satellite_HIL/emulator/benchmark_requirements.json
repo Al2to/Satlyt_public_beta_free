@@ -1,0 +1,46 @@
+{
+  "min_repeats": 3,
+  "enforce_min_repeats": true,
+  "enforce_scenario_matrix": true,
+  "scenario_groups": {
+    "same_plane": [
+      "contacts_5sat_sameplane_1500km.json"
+    ],
+    "multi_plane": [
+      "contacts_poliastro_full.json"
+    ],
+    "counter_rotating": [
+      "contacts_5sat_intermittent_1500km.json"
+    ]
+  },
+  "thresholds": {
+    "default": {
+      "delivery_rate_min": 0.9,
+      "drops_max": 25.0,
+      "avg_latency_s_max": 2.5,
+      "p95_latency_s_max": 5.0,
+      "handoff_rate_max": 0.35
+    },
+    "demo": {
+      "delivery_rate_min": 0.9,
+      "drops_max": 25.0,
+      "avg_latency_s_max": 2.5,
+      "p95_latency_s_max": 5.0,
+      "handoff_rate_max": 0.35
+    },
+    "stress": {
+      "delivery_rate_min": 0.8,
+      "drops_max": 100.0,
+      "avg_latency_s_max": 3.5,
+      "p95_latency_s_max": 6.5,
+      "handoff_rate_max": 0.45
+    },
+    "long-run": {
+      "delivery_rate_min": 0.92,
+      "drops_max": 75.0,
+      "avg_latency_s_max": 3.0,
+      "p95_latency_s_max": 5.5,
+      "handoff_rate_max": 0.4
+    }
+  }
+}

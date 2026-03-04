@@ -1,0 +1,32 @@
+{
+  "node_dropout": {
+    "node_id": "sat-03",
+    "start_s": 20,
+    "duration_s": 20,
+    "restart": true
+  },
+  "heartbeat_delay": {
+    "node_id": "sat-04",
+    "start_s": 45,
+    "duration_s": 20,
+    "interval_s": 18.0,
+    "baseline_interval_s": 5.0
+  },
+  "traffic_burst": {
+    "start_s": 15,
+    "duration_s": 25,
+    "prob": 0.9,
+    "baseline_prob": 0.35
+  },
+  "loss_burst": {
+    "start_s": 30,
+    "duration_s": 20,
+    "multiplier": 1.8,
+    "baseline_multiplier": 1.0
+  },
+  "force_leader_handoff": {
+    "at_s": 40,
+    "leader_id": "sat-02"
+  }
+}
+

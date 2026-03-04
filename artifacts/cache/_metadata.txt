@@ -1,0 +1,3 @@
+source: /Users/lltmac1/Documents/VS_Code/Satlyt_March/satlyt-hil/artifacts/generated_resource_routing_20260303_134931.csv.gz
+episodes: 20
+total_rows: 520788
