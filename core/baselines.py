@@ -118,7 +118,7 @@ class BaselineSelector:
 
         logger.info(f"Initialized {algorithm} baseline with params: {self.params}")
 
-    def select_candidate(self, group: pd.DataFrame) -> pd.Series:
+    def select_candidate(self, group: pd.DataFrame, **kwargs) -> pd.Series:
         """
         Select best candidate from group.
 

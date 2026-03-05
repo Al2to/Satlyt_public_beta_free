@@ -69,6 +69,7 @@ class SatelliteRoutingEnv:
         hop_cap: int = 6,
         max_candidates: int = 20,
         node_feature_cols: Optional[List[str]] = None,
+        feature_scaler=None,
     ):
         """
         Args:
@@ -102,6 +103,7 @@ class SatelliteRoutingEnv:
         obs_dim = len(self.node_feature_cols) + 2  # +2 for distance-to-dst, hop_count
         self.observation_space_shape = (obs_dim,)
         self.action_space_n = max_candidates
+        self.feature_scaler = feature_scaler  # Optional FeatureScaler for normalization
 
         # State
         self.current_node: str = src
@@ -197,7 +199,18 @@ class SatelliteRoutingEnv:
         obs_parts.append(self.hop_count / max(self.hop_cap, 1))
         obs_parts.append(float(row.get("self_to_dst_km", 0.0)) / 10000.0)
 
-        return np.array(obs_parts, dtype=np.float32)
+        obs = np.array(obs_parts, dtype=np.float32)
+
+        # Normalize if scaler available (Fix #6)
+        if self.feature_scaler is not None:
+            try:
+                obs[:len(self.node_feature_cols)] = self.feature_scaler.transform_array(
+                    obs[:len(self.node_feature_cols)], self.node_feature_cols
+                )
+            except Exception:
+                pass  # Graceful fallback to raw values
+
+        return obs
 
     def get_candidate_features(self) -> np.ndarray:
         """

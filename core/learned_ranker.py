@@ -382,7 +382,7 @@ class LearnedRanker:
 
         return scores
 
-    def select_candidate(self, group: pd.DataFrame) -> pd.Series:
+    def select_candidate(self, group: pd.DataFrame, **kwargs) -> pd.Series:
         """
         Select best candidate from group.
 

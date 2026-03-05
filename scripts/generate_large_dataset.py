@@ -41,6 +41,7 @@ class ConstellationGenerator:
         num_satellites: int = 1000,
         altitude_range_km: Tuple[float, float] = (400.0, 600.0),
         num_shells: int = 4,
+        num_planes: int = None,
         seed: int = 42
     ):
         """
@@ -50,11 +51,13 @@ class ConstellationGenerator:
             num_satellites: Total number of satellites
             altitude_range_km: (min_altitude, max_altitude) in km
             num_shells: Number of distinct orbital shells
+            num_planes: Explicit number of orbital planes per shell (overrides auto-calculation)
             seed: Random seed for reproducibility
         """
         self.num_satellites = num_satellites
         self.altitude_range_km = altitude_range_km
         self.num_shells = num_shells
+        self.num_planes = num_planes
         self.seed = seed
         self.rng = np.random.RandomState(seed)
 
@@ -86,8 +89,11 @@ class ConstellationGenerator:
         sat_idx = 0
 
         for shell_idx, (altitude_km, inclination_deg) in enumerate(zip(altitudes, inclinations)):
-            # Calculate number of planes for this shell
-            num_planes = max(6, int(np.sqrt(satellites_per_shell)))
+            # Use explicit num_planes if provided, otherwise auto-calculate
+            if self.num_planes is not None:
+                num_planes = self.num_planes
+            else:
+                num_planes = max(6, int(np.sqrt(satellites_per_shell)))
             sats_per_plane = satellites_per_shell // num_planes
 
             # Distribute satellites across planes
@@ -320,15 +326,23 @@ class RoutingScenarioGenerator:
         """
         Generate routing scenarios with src, dst, and candidate lists.
 
+        When num_scenarios_per_tick == 0, uses exhaustive mode:
+        every satellite enumerates all visible neighbors for a random destination.
+        Otherwise, samples random src-dst pairs (legacy behaviour).
+
         Args:
             satellite_ids: List of satellite IDs
             positions: Array of shape (num_satellites, 3) with positions
-            num_scenarios_per_tick: Number of src-dst pairs per tick
+            num_scenarios_per_tick: Number of src-dst pairs per tick (0 = exhaustive)
 
         Returns:
             List of (src, dst, candidates) tuples
         """
         num_sats = len(satellite_ids)
+
+        if num_scenarios_per_tick == 0:
+            return self._generate_exhaustive(satellite_ids, positions)
+
         scenarios = []
 
         # Generate random src-dst pairs
@@ -338,41 +352,77 @@ class RoutingScenarioGenerator:
             src = satellite_ids[src_idx]
             dst = satellite_ids[dst_idx]
 
-            # Find visible candidates from source (within reasonable distance)
-            src_pos = positions[src_idx]
-            distances = np.linalg.norm(positions - src_pos, axis=1)
-
-            # Candidates: visible satellites (not src, not dst, within COMM_RANGE_KM)
-            # Reduced communication range to force multi-hop routing
-            candidate_mask = (
-                (distances > 0) &  # Not source itself
-                (distances < COMM_RANGE_KM) &  # Within communication range
-                (np.arange(num_sats) != dst_idx)  # Not destination
+            candidates = self._find_visible_candidates(
+                satellite_ids, positions, src_idx, dst_idx
             )
-
-            candidate_indices = np.where(candidate_mask)[0]
-
-            # Filter by line-of-sight (no Earth occultation)
-            visible_candidates = []
-            for cand_idx in candidate_indices:
-                cand_pos = positions[cand_idx]
-                if NetworkMetricsCalculator.is_visible(src_pos, cand_pos):
-                    visible_candidates.append(cand_idx)
-
-            # Select up to 20 random candidates from visible ones
-            if len(visible_candidates) > 20:
-                candidate_indices = self.rng.choice(
-                    visible_candidates, size=20, replace=False
-                )
-            else:
-                candidate_indices = visible_candidates
-
-            candidates = [satellite_ids[i] for i in candidate_indices]
 
             if len(candidates) > 0:
                 scenarios.append((src, dst, candidates))
 
         return scenarios
+
+    def _generate_exhaustive(
+        self,
+        satellite_ids: List[str],
+        positions: np.ndarray,
+    ) -> List[Tuple[str, str, List[str]]]:
+        """
+        Exhaustive mode: for each satellite, enumerate all visible neighbors
+        paired with a few random destinations. Ensures full graph coverage.
+        """
+        num_sats = len(satellite_ids)
+        scenarios = []
+        dsts_per_src = max(3, num_sats // 50)  # ~3-4 destinations per source
+
+        for src_idx in range(num_sats):
+            # Pick a few random destinations for this source
+            dst_choices = self.rng.choice(
+                [i for i in range(num_sats) if i != src_idx],
+                size=min(dsts_per_src, num_sats - 1),
+                replace=False,
+            )
+
+            for dst_idx in dst_choices:
+                candidates = self._find_visible_candidates(
+                    satellite_ids, positions, src_idx, int(dst_idx)
+                )
+                if len(candidates) > 0:
+                    scenarios.append((
+                        satellite_ids[src_idx],
+                        satellite_ids[int(dst_idx)],
+                        candidates,
+                    ))
+
+        return scenarios
+
+    def _find_visible_candidates(
+        self,
+        satellite_ids: List[str],
+        positions: np.ndarray,
+        src_idx: int,
+        dst_idx: int,
+    ) -> List[str]:
+        """Find all visible candidates from source (within comm range, line-of-sight)."""
+        num_sats = len(satellite_ids)
+        src_pos = positions[src_idx]
+        distances = np.linalg.norm(positions - src_pos, axis=1)
+
+        candidate_mask = (
+            (distances > 0) &
+            (distances < COMM_RANGE_KM) &
+            (np.arange(num_sats) != dst_idx)
+        )
+
+        candidate_indices = np.where(candidate_mask)[0]
+
+        # Filter by line-of-sight
+        visible_candidates = []
+        for cand_idx in candidate_indices:
+            if NetworkMetricsCalculator.is_visible(src_pos, positions[cand_idx]):
+                visible_candidates.append(cand_idx)
+
+        # Keep all visible candidates (no 20-cap for exhaustive coverage)
+        return [satellite_ids[i] for i in visible_candidates]
 
 
 class MultifactorCostOracle:
@@ -478,7 +528,8 @@ def generate_dataset(
     num_ticks: int = 20,
     scenarios_per_tick: int = 50,
     output_path: Path = None,
-    seed: int = 42
+    seed: int = 42,
+    num_planes: int = None
 ):
     """
     Generate complete dataset.
@@ -510,6 +561,7 @@ def generate_dataset(
         num_satellites=num_satellites,
         altitude_range_km=(550.0, 550.0),  # Single altitude at 550km
         num_shells=1,                       # Single shell for dense connectivity
+        num_planes=num_planes,
         seed=seed
     )
 
@@ -667,6 +719,10 @@ def main():
         help="Number of satellites (default: 1000)"
     )
     parser.add_argument(
+        "--num-planes", type=int, default=None,
+        help="Number of orbital planes (default: auto-calculated)"
+    )
+    parser.add_argument(
         "--episodes", type=int, default=10,
         help="Number of episodes (default: 10)"
     )
@@ -697,7 +753,8 @@ def main():
         num_ticks=args.ticks,
         scenarios_per_tick=args.scenarios,
         output_path=output_path,
-        seed=args.seed
+        seed=args.seed,
+        num_planes=args.num_planes
     )
 
 

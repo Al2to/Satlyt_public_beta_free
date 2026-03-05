@@ -54,7 +54,10 @@ def add_derived_features(df: pd.DataFrame) -> pd.DataFrame:
     df['link_urgency'] = df['delay_s'] / df['time_to_next_down_s'].clip(lower=1e-3)
 
     # 4. Hop distance ratio: how far this hop covers relative to remaining distance
-    df['hop_distance_ratio'] = df['src_to_cand_km'] / df['cand_to_dst_km'].clip(lower=1e-3)
+    if 'src_to_cand_km' in df.columns:
+        df['hop_distance_ratio'] = df['src_to_cand_km'] / df['cand_to_dst_km'].clip(lower=1e-3)
+    else:
+        df['hop_distance_ratio'] = 0.0
 
     return df
 

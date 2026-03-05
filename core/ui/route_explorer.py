@@ -62,6 +62,22 @@ def render_algorithm_comparison(selected_episode: int, selected_tick: int, hop_c
             proc_delay_model = ProcessingDelayModel(proc_delay_config)
             algorithms['ProcessOnce (Dijkstra)'] = ProcessOnceRouter(proc_delay_model=proc_delay_model, hop_cap=hop_cap)
 
+            # GNN Ranker (Phase 2)
+            try:
+                from core.router import create_router as _create_router
+                gnn_router = _create_router('gnn_ranker', hop_cap=hop_cap)
+                algorithms['GNN Ranker'] = gnn_router
+            except Exception as e:
+                st.warning(f"GNN Ranker unavailable: {e}")
+
+            # GNN+RL Agent (Phase 3)
+            try:
+                from core.router import create_router as _create_router
+                rl_router = _create_router('gnn_rl_agent', hop_cap=hop_cap)
+                algorithms['GNN+RL Agent'] = rl_router
+            except Exception as e:
+                st.warning(f"GNN+RL Agent unavailable: {e}")
+
             results = {}
 
             with st.spinner("Running comparison..."):

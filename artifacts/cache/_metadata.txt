@@ -1,3 +1,3 @@
-source: C:\Users\LT_Main\Documents\Satlyt March\satlyt-hil\artifacts\generated_resource_routing_20260303_202034.csv.gz
-episodes: 20
-total_rows: 825652
+source: artifacts\large_dataset.csv
+episodes: 5
+total_rows: 265550
