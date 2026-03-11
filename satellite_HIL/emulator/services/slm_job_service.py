@@ -52,14 +52,36 @@ class SlmJobService:
         job["updated_at"] = time.time()
         job["content_bytes"] = None
 
-    async def create_job(self, src_node, dst_node, filename, mime_type, content_b64):
-        if not (src_node and dst_node and content_b64):
-            return {"ok": False, "reason": "src_node, dst_node, content_b64 required", "status": 400}
+    async def create_job(
+        self,
+        src_node,
+        dst_node,
+        filename,
+        mime_type,
+        content_b64=None,
+        content_text=None,
+        content_bytes=None,
+    ):
+        if not (src_node and dst_node):
+            return {"ok": False, "reason": "src_node and dst_node required", "status": 400}
 
-        try:
-            raw = base64.b64decode(content_b64)
-        except Exception:
-            return {"ok": False, "reason": "invalid base64", "status": 400}
+        raw = None
+        if content_bytes is not None:
+            if isinstance(content_bytes, bytes):
+                raw = content_bytes
+            else:
+                return {"ok": False, "reason": "content_bytes must be bytes", "status": 400}
+        elif content_text is not None:
+            if not isinstance(content_text, str):
+                return {"ok": False, "reason": "content_text must be string", "status": 400}
+            raw = content_text.encode("utf-8")
+        else:
+            if not content_b64:
+                return {"ok": False, "reason": "one of content_b64|content_text|content_bytes required", "status": 400}
+            try:
+                raw = base64.b64decode(content_b64)
+            except Exception:
+                return {"ok": False, "reason": "invalid base64", "status": 400}
 
         if len(raw) == 0:
             return {"ok": False, "reason": "empty payload", "status": 400}

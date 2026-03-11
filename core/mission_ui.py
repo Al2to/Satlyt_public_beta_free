@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import time
 import json
+import base64
 from typing import Any, Optional
 from pathlib import Path
 from datetime import datetime
@@ -447,35 +448,61 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
     ui_tab_selection = st.radio("Section", section_tabs, horizontal=True, label_visibility="collapsed")
     st.markdown("---")
 
+    # Shared mission runtime state used by multiple tabs.
+    scenario_choices = scenario_options if scenario_options else [EMULATOR_SCENARIO_PATH]
+    if "mission_cen_port" not in st.session_state:
+        st.session_state["mission_cen_port"] = int(DEFAULT_CEN_PORT)
+    if "mission_cen_base" not in st.session_state:
+        st.session_state["mission_cen_base"] = str(DEFAULT_CEN_BASE_URL)
+    if "mission_selected_scenario" not in st.session_state:
+        st.session_state["mission_selected_scenario"] = (
+            EMULATOR_SCENARIO_PATH if EMULATOR_SCENARIO_PATH in scenario_choices else scenario_choices[0]
+        )
+    if "mission_cen_bind_host" not in st.session_state:
+        st.session_state["mission_cen_bind_host"] = "0.0.0.0"
+
+    # Keep scenario selection valid if files changed.
+    if st.session_state["mission_selected_scenario"] not in scenario_choices:
+        st.session_state["mission_selected_scenario"] = (
+            EMULATOR_SCENARIO_PATH if EMULATOR_SCENARIO_PATH in scenario_choices else scenario_choices[0]
+        )
+
+    cen_port = int(st.session_state["mission_cen_port"])
+    cen_base = str(st.session_state["mission_cen_base"])
+    selected_scenario = str(st.session_state["mission_selected_scenario"])
+    cen_bind_host = str(st.session_state["mission_cen_bind_host"])
+    client_base_url, used_local_rewrite = _normalize_cen_base_for_local_client(cen_base)
+    client = CenClient(client_base_url)
+    scenario_nodes = _scenario_node_ids(selected_scenario)
+    node_options = sorted(set(default_nodes) | set(scenario_nodes))
+
     if ui_tab_selection == section_tabs[0]:
         st.subheader("Runtime Configuration")
     
         with st.expander("Advanced Runtime Details", expanded=False):
             col_cfg1, col_cfg2, col_cfg3, col_cfg4 = st.columns(4)
-            scenario_choices = scenario_options if scenario_options else [EMULATOR_SCENARIO_PATH]
-            default_scenario_index = (
-                scenario_choices.index(EMULATOR_SCENARIO_PATH)
-                if EMULATOR_SCENARIO_PATH in scenario_choices
-                else 0
-            )
             with col_cfg1:
-                cen_port = st.number_input("CEN Port", min_value=1, max_value=65535, value=DEFAULT_CEN_PORT)
+                cen_port = st.number_input(
+                    "CEN Port",
+                    min_value=1,
+                    max_value=65535,
+                    key="mission_cen_port",
+                )
             with col_cfg2:
-                cen_base = st.text_input("CEN Base URL", value=DEFAULT_CEN_BASE_URL)
+                cen_base = st.text_input("CEN Base URL", key="mission_cen_base")
             with col_cfg3:
                 selected_scenario = st.selectbox(
                     "Scenario (OEF JSON)",
                     options=scenario_choices,
-                    index=default_scenario_index,
+                    key="mission_selected_scenario",
                 )
             with col_cfg4:
-                cen_bind_host = st.text_input("CEN Bind Host", value="0.0.0.0")
+                cen_bind_host = st.text_input("CEN Bind Host", key="mission_cen_bind_host")
 
             client_base_url, used_local_rewrite = _normalize_cen_base_for_local_client(cen_base)
             if used_local_rewrite:
                 st.info(f"CEN Base URL `0.0.0.0` is a bind address. Using `{client_base_url}` for UI API calls.")
 
-        client = CenClient(client_base_url)
         scenario_nodes = _scenario_node_ids(selected_scenario)
         node_options = sorted(set(default_nodes) | set(scenario_nodes))
         if scenario_nodes:
@@ -642,6 +669,104 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
                 except ValueError:
                     st.error("Seed must be an integer or blank.")
 
+        st.markdown("---")
+        st.subheader("SLM Job Submission")
+        slm_nodes = node_options if node_options else default_nodes
+        if len(slm_nodes) < 2:
+            st.warning("Need at least 2 nodes available to submit an SLM job.")
+        else:
+            slm_col1, slm_col2 = st.columns(2)
+            with slm_col1:
+                slm_src = st.selectbox("SLM Source Node", options=slm_nodes, key="slm_src_node")
+            with slm_col2:
+                slm_dst_options = [n for n in slm_nodes if n != slm_src] or slm_nodes
+                slm_dst = st.selectbox("SLM Destination Node", options=slm_dst_options, key="slm_dst_node")
+
+            slm_mode = st.radio(
+                "Input source",
+                options=["Upload file", "Paste text", "File path on CEN host"],
+                horizontal=True,
+                key="slm_input_mode",
+            )
+            payload: dict[str, Any] = {
+                "src_node": slm_src,
+                "dst_node": slm_dst,
+                "mime_type": "text/plain",
+            }
+            valid_payload = False
+
+            if slm_mode == "Upload file":
+                uploaded = st.file_uploader(
+                    "Upload text file",
+                    type=["txt", "md", "log", "json", "csv"],
+                    key="slm_upload_file",
+                )
+                if uploaded is not None:
+                    content = uploaded.getvalue()
+                    if content:
+                        payload["filename"] = uploaded.name or "input.txt"
+                        payload["content_b64"] = base64.b64encode(content).decode("ascii")
+                        valid_payload = True
+            elif slm_mode == "Paste text":
+                text = st.text_area("Text content", value="", height=180, key="slm_text_content")
+                filename = st.text_input("Filename label", value="input.txt", key="slm_text_filename")
+                if text.strip():
+                    payload["filename"] = filename.strip() or "input.txt"
+                    payload["content_text"] = text
+                    valid_payload = True
+            else:
+                file_path = st.text_input(
+                    "File path on CEN host",
+                    value="",
+                    help="Path resolved on the machine running CEN.",
+                    key="slm_file_path",
+                )
+                if file_path.strip():
+                    payload["file_path"] = file_path.strip()
+                    valid_payload = True
+
+            if st.button("Submit SLM Job", key="slm_submit_job"):
+                if not valid_payload:
+                    st.warning("Provide file/text input before submitting.")
+                else:
+                    ok, data = client.slm_create_job(payload)
+                    if ok:
+                        st.success("SLM job submitted.")
+                        st.json(data)
+                        if isinstance(data, dict) and data.get("job_id"):
+                            st.session_state["slm_last_job_id"] = data["job_id"]
+                    else:
+                        st.error("Failed to submit SLM job.")
+                        st.json(data)
+
+            st.markdown("**SLM Job Status**")
+            jobs_col1, jobs_col2 = st.columns(2)
+            with jobs_col1:
+                if st.button("Refresh SLM Job List", key="slm_refresh_jobs"):
+                    ok, data = client.slm_list_jobs()
+                    if ok:
+                        jobs = data.get("jobs", []) if isinstance(data, dict) else []
+                        if jobs:
+                            _safe_dataframe(_to_arrow_safe_df(jobs[:30]))
+                        else:
+                            st.info("No SLM jobs found.")
+                    else:
+                        st.error("Failed to fetch SLM jobs.")
+                        st.json(data)
+            with jobs_col2:
+                job_id_default = str(st.session_state.get("slm_last_job_id", ""))
+                job_id = st.text_input("Job ID", value=job_id_default, key="slm_job_id")
+                if st.button("Get SLM Job Details", key="slm_get_job"):
+                    if not job_id.strip():
+                        st.warning("Enter a job ID.")
+                    else:
+                        ok, data = client.slm_get_job(job_id.strip())
+                        if ok:
+                            st.json(data)
+                        else:
+                            st.error("Failed to fetch SLM job.")
+                            st.json(data)
+
     if ui_tab_selection == section_tabs[2]:
         st.subheader("Quick Scenario Generator")
     
@@ -714,26 +839,6 @@ def render_mission_operations_tab(show_snapshots: bool = True) -> None:
             st.info("Lite mode enabled: telemetry/stats tables are hidden for stability.")
             if st.button("Quick CEN Health Check", key="quick_health_check"):
                 _render_response(*client.health(), success_label="CEN reachable.")
-        if ui_tab_selection == section_tabs[3]:
-            st.subheader("Batch Jobs and Dataset Generation")
-            col_job1, col_job2 = st.columns(2)
-            with col_job1:
-                if st.button("Run Sweep (run_and_collect.py)", key="run_sweep"):
-                    ok, msg = process_mgr.start_sweep()
-                    if ok:
-                        st.success(msg)
-                    else:
-                        st.warning(msg)
-            with col_job2:
-                if st.button("Generate Offline Dataset", key="run_offline_dataset"):
-                    ok, msg = process_mgr.start_offline_dataset_generation()
-                    if ok:
-                        st.success(msg)
-                    else:
-                        st.warning(msg)
-
-            st.caption(f"Emulator root: {EMULATOR_DIR}")
-            return
 
         live_col1, live_col2 = st.columns(2)
         with live_col1:

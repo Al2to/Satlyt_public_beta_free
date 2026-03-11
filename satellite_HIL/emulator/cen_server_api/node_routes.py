@@ -5,6 +5,7 @@ import glob
 import statistics
 import math
 import csv
+from pathlib import Path
 from aiohttp import web
 from logger import PacketLogger
 import asyncio
@@ -382,12 +383,45 @@ def setup_node_routes(app, state, ROOT, _handoff_snapshot, slm_job_service, _bro
     @routes.post('/slm/jobs')
     async def create_slm_job(request):
         data = await request.json()
+        file_bytes = None
+        filename = data.get("filename", "input.bin")
+        mime_type = data.get("mime_type", "application/octet-stream")
+        file_path_raw = data.get("file_path")
+        if file_path_raw:
+            req_path = Path(str(file_path_raw).strip())
+            if not req_path.is_absolute():
+                req_path = (ROOT / req_path).resolve()
+            if not req_path.exists() or not req_path.is_file():
+                return web.json_response(
+                    {"status": "error", "reason": f"file_path not found: {req_path}"},
+                    status=400,
+                )
+            try:
+                file_bytes = req_path.read_bytes()
+            except Exception as exc:
+                return web.json_response(
+                    {"status": "error", "reason": f"failed to read file_path: {exc}"},
+                    status=400,
+                )
+            if not data.get("filename"):
+                filename = req_path.name
+            if not data.get("mime_type"):
+                suffix = req_path.suffix.lower()
+                if suffix in {".txt", ".md", ".log"}:
+                    mime_type = "text/plain"
+                elif suffix == ".json":
+                    mime_type = "application/json"
+                elif suffix == ".csv":
+                    mime_type = "text/csv"
+
         res = await slm_job_service.create_job(
             src_node=data.get("src_node"),
             dst_node=data.get("dst_node"),
-            filename=data.get("filename", "input.bin"),
-            mime_type=data.get("mime_type", "application/octet-stream"),
+            filename=filename,
+            mime_type=mime_type,
             content_b64=data.get("content_b64"),
+            content_text=data.get("content_text"),
+            content_bytes=file_bytes,
         )
         if not res["ok"]:
             return web.json_response({"status": "error", "reason": res["reason"]}, status=res["status"])

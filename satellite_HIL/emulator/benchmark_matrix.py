@@ -57,6 +57,10 @@ DEFAULT_REQUIREMENTS: dict[str, Any] = {
             "avg_latency_s_max": 2.5,
             "p95_latency_s_max": 5.0,
             "handoff_rate_max": 0.35,
+            "cpu_load_p95_max": 0.95,
+            "compute_queue_p95_max": 180.0,
+            "control_loop_p95_ms_max": 250.0,
+            "tick_overrun_rate_max": 0.10,
         },
         "demo": {
             "delivery_rate_min": 0.90,
@@ -64,6 +68,10 @@ DEFAULT_REQUIREMENTS: dict[str, Any] = {
             "avg_latency_s_max": 2.5,
             "p95_latency_s_max": 5.0,
             "handoff_rate_max": 0.35,
+            "cpu_load_p95_max": 0.95,
+            "compute_queue_p95_max": 180.0,
+            "control_loop_p95_ms_max": 250.0,
+            "tick_overrun_rate_max": 0.10,
         },
         "stress": {
             "delivery_rate_min": 0.80,
@@ -71,6 +79,10 @@ DEFAULT_REQUIREMENTS: dict[str, Any] = {
             "avg_latency_s_max": 3.5,
             "p95_latency_s_max": 6.5,
             "handoff_rate_max": 0.45,
+            "cpu_load_p95_max": 0.98,
+            "compute_queue_p95_max": 195.0,
+            "control_loop_p95_ms_max": 400.0,
+            "tick_overrun_rate_max": 0.20,
         },
         "long-run": {
             "delivery_rate_min": 0.92,
@@ -78,6 +90,10 @@ DEFAULT_REQUIREMENTS: dict[str, Any] = {
             "avg_latency_s_max": 3.0,
             "p95_latency_s_max": 5.5,
             "handoff_rate_max": 0.40,
+            "cpu_load_p95_max": 0.92,
+            "compute_queue_p95_max": 160.0,
+            "control_loop_p95_ms_max": 180.0,
+            "tick_overrun_rate_max": 0.06,
         },
     },
 }
@@ -178,6 +194,10 @@ def build_pass_fail_report(
         ("avg_latency_s_mean", "max", "avg_latency_s_max"),
         ("p95_latency_s_mean", "max", "p95_latency_s_max"),
         ("handoff_rate_mean", "max", "handoff_rate_max"),
+        ("cpu_load_p95_mean", "max", "cpu_load_p95_max"),
+        ("compute_queue_p95_mean", "max", "compute_queue_p95_max"),
+        ("control_loop_p95_ms_mean", "max", "control_loop_p95_ms_max"),
+        ("tick_overrun_rate_mean", "max", "tick_overrun_rate_max"),
     ]
     rows: list[dict[str, Any]] = []
     for _, row in grouped_df.iterrows():
@@ -289,6 +309,7 @@ def clear_log_files() -> None:
         "packet_log.csv",
         "packet_log_dropped_packet.csv",
         "packet_log_routing_decisions.csv",
+        "sat-*_tick_timing_log.csv",
         "sat-*_packet_log.csv",
         "sat-*_packet_log_dropped_packet.csv",
         "sat-*_packet_log_routing_decisions.csv",
@@ -365,6 +386,98 @@ def summarize_packets() -> dict[str, Any]:
     }
 
 
+def _to_num(value: Any) -> float | None:
+    if value is None:
+        return None
+    try:
+        if pd.isna(value):
+            return None
+    except Exception:
+        pass
+    try:
+        return float(value)
+    except Exception:
+        return None
+
+
+def summarize_resource_health() -> dict[str, Any]:
+    cpu_samples: list[float] = []
+    compute_q_samples: list[float] = []
+    service_rate_samples: list[float] = []
+    loop_latency_samples: list[float] = []
+    overrun_total = 0
+    missed_total = 0
+    tick_rows_total = 0
+
+    for f in HERE.glob("sat-*_packet_log_routing_decisions.csv"):
+        if not f.exists() or f.stat().st_size <= 0:
+            continue
+        try:
+            df = pd.read_csv(f)
+        except Exception:
+            continue
+        if df.empty or "features_json" not in df.columns:
+            continue
+        if "chosen_flag" in df.columns:
+            chosen_mask = pd.to_numeric(df["chosen_flag"], errors="coerce").fillna(0).astype(int) == 1
+            df = df[chosen_mask]
+        for raw in df["features_json"].dropna().tolist():
+            payload: dict[str, Any] = {}
+            if isinstance(raw, dict):
+                payload = raw
+            elif isinstance(raw, str):
+                try:
+                    parsed = json.loads(raw)
+                    if isinstance(parsed, dict):
+                        payload = parsed
+                except Exception:
+                    payload = {}
+            if not payload:
+                continue
+            cpu = _to_num(payload.get("self_cpu_load"))
+            cq = _to_num(payload.get("self_compute_queue"))
+            sr = _to_num(payload.get("self_service_rate"))
+            if cpu is not None:
+                cpu_samples.append(cpu)
+            if cq is not None:
+                compute_q_samples.append(cq)
+            if sr is not None:
+                service_rate_samples.append(sr)
+
+    for f in HERE.glob("sat-*_tick_timing_log.csv"):
+        if not f.exists() or f.stat().st_size <= 0:
+            continue
+        try:
+            df = pd.read_csv(f)
+        except Exception:
+            continue
+        if df.empty:
+            continue
+        tick_rows_total += int(len(df))
+        if "control_loop_latency_ms" in df.columns:
+            vals = pd.to_numeric(df["control_loop_latency_ms"], errors="coerce").dropna().tolist()
+            loop_latency_samples.extend(float(x) for x in vals)
+        if "tick_overrun_count" in df.columns:
+            vals = pd.to_numeric(df["tick_overrun_count"], errors="coerce").dropna().tolist()
+            if vals:
+                overrun_total += int(vals[-1])
+        if "tick_missed_count" in df.columns:
+            vals = pd.to_numeric(df["tick_missed_count"], errors="coerce").dropna().tolist()
+            if vals:
+                missed_total += int(vals[-1])
+
+    return {
+        "cpu_load_p95": float(pd.Series(cpu_samples).quantile(0.95)) if cpu_samples else None,
+        "compute_queue_p95": float(pd.Series(compute_q_samples).quantile(0.95)) if compute_q_samples else None,
+        "service_rate_p05": float(pd.Series(service_rate_samples).quantile(0.05)) if service_rate_samples else None,
+        "control_loop_p95_ms": float(pd.Series(loop_latency_samples).quantile(0.95)) if loop_latency_samples else None,
+        "tick_overrun_total": int(overrun_total),
+        "tick_missed_total": int(missed_total),
+        "tick_rows_total": int(tick_rows_total),
+        "tick_overrun_rate": (float(overrun_total) / float(tick_rows_total)) if tick_rows_total > 0 else None,
+    }
+
+
 def archive_run_files(run_dir: Path) -> int:
     run_dir.mkdir(parents=True, exist_ok=True)
     copied = 0
@@ -372,6 +485,7 @@ def archive_run_files(run_dir: Path) -> int:
         "packet_log.csv",
         "packet_log_dropped_packet.csv",
         "packet_log_routing_decisions.csv",
+        "sat-*_tick_timing_log.csv",
         "sat-*_packet_log.csv",
         "sat-*_packet_log_dropped_packet.csv",
         "sat-*_packet_log_routing_decisions.csv",
@@ -613,7 +727,7 @@ def run_once(cfg: RunConfig, out_root: Path) -> dict[str, Any]:
             time.sleep(0.2)
         post_json(f"{base}/mission/stop", {})
 
-        metrics = summarize_packets()
+        metrics = {**summarize_packets(), **summarize_resource_health()}
         model_hash = sha256_file((HERE / cfg.model_path).resolve()) if cfg.mode != "heuristic" else ""
         config_obj = {
             "scenario": scenario_path.name,
@@ -832,6 +946,16 @@ def main() -> int:
             avg_hops_std=("avg_hops", "std"),
             handoff_rate_mean=("handoff_rate", "mean"),
             handoff_rate_std=("handoff_rate", "std"),
+            cpu_load_p95_mean=("cpu_load_p95", "mean"),
+            cpu_load_p95_std=("cpu_load_p95", "std"),
+            compute_queue_p95_mean=("compute_queue_p95", "mean"),
+            compute_queue_p95_std=("compute_queue_p95", "std"),
+            control_loop_p95_ms_mean=("control_loop_p95_ms", "mean"),
+            control_loop_p95_ms_std=("control_loop_p95_ms", "std"),
+            tick_overrun_rate_mean=("tick_overrun_rate", "mean"),
+            tick_overrun_rate_std=("tick_overrun_rate", "std"),
+            tick_missed_total_mean=("tick_missed_total", "mean"),
+            tick_missed_total_std=("tick_missed_total", "std"),
             runs=("run_id", "count"),
         )
         .reset_index()

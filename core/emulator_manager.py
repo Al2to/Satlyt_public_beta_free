@@ -378,6 +378,15 @@ class CenClient:
     def mission_generate_scenario(self, payload: dict[str, Any]) -> Tuple[bool, dict[str, Any]]:
         return self._request("POST", "/mission/generate_scenario", payload)
 
+    def slm_create_job(self, payload: dict[str, Any]) -> Tuple[bool, dict[str, Any]]:
+        return self._request("POST", "/slm/jobs", payload)
+
+    def slm_list_jobs(self) -> Tuple[bool, dict[str, Any]]:
+        return self._request("GET", "/slm/jobs")
+
+    def slm_get_job(self, job_id: str) -> Tuple[bool, dict[str, Any]]:
+        return self._request("GET", f"/slm/jobs/{job_id}")
+
 
 _PROCESS_MANAGER: Optional[EmulatorProcessManager] = None
 

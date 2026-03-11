@@ -480,7 +480,12 @@ class NodeAgent:
     async def forward_buffered(self):
         pending = list(self.buffer.pending())
 
-    
+        processing_budget = max(1, int(self.max_pkts_per_tick))
+        if len(pending) > processing_budget:
+            # Work that misses this tick contributes to compute backlog.
+            deferred = len(pending) - processing_budget
+            self.compute_queue = min(self.compute_queue_limit, self.compute_queue + deferred)
+            pending = pending[:processing_budget]
 
         # reset per-tick processing load
         self.packets_processed_last_tick = 0
