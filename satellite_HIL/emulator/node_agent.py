@@ -985,7 +985,7 @@ if __name__ == "__main__":
                     help="Enable hardware adapter (Freenove on Pi, mock fallback).")
     parser.add_argument(
         "--hal-mode",
-        choices=["line_follow", "stop"],
+        choices=["line_follow", "forward", "patrol", "stop"],
         default="line_follow",
         help="HAL behavior mode when --use-hal is enabled.",
     )

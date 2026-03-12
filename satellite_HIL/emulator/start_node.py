@@ -87,7 +87,7 @@ def main() -> int:
     parser.add_argument("--model-path", default="")
     parser.add_argument("--resource-mode", default=None, choices=["simulated", "real", "hybrid"])
     parser.add_argument("--use-hal", action="store_true")
-    parser.add_argument("--hal-mode", default=None, choices=["line_follow", "stop"])
+    parser.add_argument("--hal-mode", default=None, choices=["line_follow", "forward", "patrol", "stop"])
     parser.add_argument("--endpoint-kind", default=None, choices=["software", "hardware"])
     parser.add_argument("--check-only", action="store_true")
     args = parser.parse_args()
@@ -147,8 +147,8 @@ def main() -> int:
     if routing_mode in ("ml_shadow", "ml_live"):
         if not model_path.exists():
             errors.append(f"Model file not found: {model_path}")
-    if hal_mode not in {"line_follow", "stop"}:
-        errors.append("hal_mode must be line_follow|stop")
+    if hal_mode not in {"line_follow", "forward", "patrol", "stop"}:
+        errors.append("hal_mode must be line_follow|forward|patrol|stop")
     if resource_mode not in {"simulated", "real", "hybrid"}:
         errors.append("resource_mode must be simulated|real|hybrid")
     if endpoint_kind not in {"software", "hardware"}:
